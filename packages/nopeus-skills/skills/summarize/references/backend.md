@@ -69,7 +69,7 @@ OpenAPI. An SDK or OpenAPI-generated client is also appropriate elsewhere. Keep
 one authoritative API contract and expose deliberate package exports or public
 domain modules; do not require a barrel file for every folder.
 
-## Show changed backend contracts
+## When asked for a backend code walkthrough
 
 Show changed request/response schemas or type signatures, endpoint names, and
 representative payloads when they help explain an API change. Show meaningful
@@ -78,7 +78,9 @@ definitions, including relevant relationships, keys, and constraints. Select the
 contracts that matter to the change; keep the brief understandable without
 requiring the reader to open the source.
 
-Evidence: tests that exercise the handler or service with real schemas, and
+## Evidence for the brief
+
+Use tests that exercise the handler or service with real schemas, and
 integration tests against the database for repository or migration changes. A
 compiling contract is not proof of runtime status codes or transaction behavior.
 Noise: regenerated clients or OpenAPI output; report them as a count.

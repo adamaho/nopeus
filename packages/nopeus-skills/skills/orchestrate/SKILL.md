@@ -133,8 +133,9 @@ commit, the feature-branch revision it is compared with, and the validation
 evidence. Keep the diff out of your own context; the reviewers read it. If you
 cannot start an independent reviewer, mark review blocked and explain why.
 
-Stop affected work and bring it to the human when `review` says to. Do not call
-failed checks or an unfinished loop ready for human approval.
+Stop affected work and bring it to the human when `review` says to. A clean
+findings report doesn't satisfy an unverified acceptance criterion. State the
+gap; don't mark the task validated on green checks alone.
 
 ## Run unattended when asked
 
@@ -150,10 +151,9 @@ rely on when they come back:
 
 - Every task is validated and independently reviewed, and a task whose checks
   fail or whose review is `Blocked` does not integrate.
-- Every task still gets its `summarize` brief, built before it integrates. Ask
-  for kind `summary`, since no approval is being requested, and ask it to keep
-  the brief, because it will be read after the task has landed. Do not delete
-  the briefs on integration.
+- Summarize each task in the human's conversation before it integrates. Include
+  its ID, revision, and outcome so the human can read it later. Don't wait for
+  a response in an unattended run.
 - What `review` would have left for the human to accept, such as a declined
   Warning, goes into that task's brief as a `Known issue`, and the task
   integrates.
@@ -165,15 +165,15 @@ why, keep every other task moving, and do not guess to stay unblocked.
 
 The PR is the approval gate for an unattended run. In the final handoff, say
 that tasks were integrated without per-task approval, list each task with its
-brief, and gather every `Known issue`, stopped task, and open decision in one
-place, so the human can review the whole in the order that matters.
+outcome and revision, and gather every `Known issue`, stopped task, and open
+decision in one place so the human can review the whole.
 
 ## Obtain human approval and integrate
 
-This section describes the default. In an unattended run, build the brief, skip
+This section describes the default. In an unattended run, deliver the brief in chat, skip
 the wait, and integrate as below.
 
-For every task proposed for the feature branch, build an approval brief with
+For every task proposed for the feature branch, give an approval brief in chat with
 [summarize](../summarize/SKILL.md) before asking for approval. Load `summarize`
 again if it is no longer in context; it defines the brief, so do not write one
 from memory. Give it the task ID, the proposed commit, the feature-branch
@@ -208,8 +208,6 @@ After approval, integrate one task at a time:
    Record the integrated commit and evidence in context, then unblock dependents
    and dispatch newly ready work. A commit in a worker's checkout alone is not
    integration.
-   Then delete the task's saved brief, unless the run is unattended; `summarize`
-   explains why.
 
 If the feature branch advances during integration, reconcile again rather than
 overwriting it. Later corrections to integrated code are new tasks and commits
@@ -245,9 +243,9 @@ files or claim that context will survive. Verify actual state on resume.
 As tasks integrate, verify their combined behavior on the feature branch against
 feature acceptance examples and relevant regressions. Obtain an independent
 [review](../review/SKILL.md) of the combined changes, coordinated the same way,
-with the whole feature branch against trunk as its scope. Always give this one a
-reviewer per lens, whatever its size: each task was reviewed alone, and this is
-the only review that sees how they interact. Record the exact revisions covered. New defects become follow-up tasks
+with the whole feature branch against trunk as its scope. Exercise the journeys
+that cross task boundaries; a clean review of each task doesn't establish they
+work together. Record the exact revisions covered. New defects become follow-up tasks
 that pass through the same validation and human approval gates.
 
 When every task is integrated or verified, bring the feature branch up to date
@@ -255,7 +253,7 @@ with trunk by merging trunk in, unless the repository requires a rebase, and
 rerun the checks that the update could affect. If trunk's changes alter behavior a human already approved, say so
 in the final brief.
 
-Load `summarize` again if it is no longer in context, then build its final
+Load `summarize` again if it is no longer in context, then write its final
 handoff brief for the whole outcome. Give it trunk as the base, the feature
 branch as the head, and the final graph, so integrated, verified, blocked, and
 awaiting-human-review work stay distinct. Do not imply integration means release

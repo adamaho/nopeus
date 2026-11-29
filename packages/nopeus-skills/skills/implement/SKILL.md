@@ -59,8 +59,8 @@ independent work when another part is blocked.
 
 | Stage | Skill | Result |
 | --- | --- | --- |
-| Resolve intent | [refine](../refine/SKILL.md), when decisions are missing | Agreed outcome, scope, behavior, and constraints. |
-| Clarify contracts | [spec](../spec/SKILL.md), when useful | Concise architecture, public contracts, and acceptance examples in context. |
+| Resolve intent | [refine](../refine/SKILL.md), when decisions are missing | Agreed outcome, meaningful edge cases, constraints, and how to observe success. |
+| Clarify contracts | [spec](../spec/SKILL.md), when useful | Precise acceptance examples, observations, and any necessary shared contracts. |
 | Plan tasks | [graph](../graph/SKILL.md) | In-context tasks, dependencies, parallelism constraints, completion requirements, and a flowchart. |
 | Coordinate implementation | [orchestrate](../orchestrate/SKILL.md) | A feature branch, parallel workers, validation, independent review, and human-approved integration of each task into that branch. |
 | Check changes | [review](../review/SKILL.md) | A review-and-fix loop on each task, run by `orchestrate`, and a review of the combined feature. |
@@ -107,13 +107,12 @@ assuming the previous context survived. Keep incomplete stages open.
 
 ## Hand off to the human
 
-Ensure `orchestrate` delivers `summarize`'s brief for each proposed task
-change before seeking integration approval, or builds and keeps it in an
-unattended run. Independent correctness review and a summary do not themselves
-grant human approval.
+Ensure `orchestrate` gives each task's summary in chat before integration,
+then asks for approval unless the run is unattended. Independent correctness
+review and a summary do not themselves grant human approval.
 
-Load `summarize` at the end of work and build its final handoff brief for the
-combined outcome; it defines the brief, so do not write one from memory. Then
+Load `summarize` at the end of work and give its final handoff for the combined
+outcome directly in chat; it defines the brief, so do not write one from memory. Then
 make sure the PR from the feature branch to trunk is open. Do not imply
 integration into the feature branch, or an open PR, means the work is merged or
 released.

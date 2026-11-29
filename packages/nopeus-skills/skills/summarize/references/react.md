@@ -58,10 +58,9 @@ Composition can also keep a layout independent of feature state:
 </ReceiptLayout>
 ```
 
-This is an illustrative composition, not a mandatory component hierarchy. Show
-the actual interfaces and relevant folders when reviewing an implementation.
+This is an illustrative composition, not a mandatory component hierarchy.
 
-## Show changed React contracts
+## When asked for a React code walkthrough
 
 Show the actual changed props and callback types, route param handling, data
 layer hooks or query keys, and context provider/consumer pairs that matter to
@@ -74,7 +73,9 @@ composition. Include an unchanged component only when it connects changed ones.
 This is where the human judges ownership and composition patterns, so tag
 honestly: a "render only" component that reads the router is a finding.
 
-Evidence: unit or component tests with explicit props, and screenshots of each
+## Evidence for the brief
+
+Use unit or component tests with explicit props, and screenshots of each
 changed state from the running app. A Storybook capture is a preview, not
 runtime evidence; label it as one. A passing type check is not proof of
 rendering, loading, or error behavior. Noise: snapshot churn and formatting-only

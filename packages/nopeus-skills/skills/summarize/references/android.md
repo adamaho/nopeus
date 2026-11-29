@@ -53,7 +53,7 @@ explain new package/module boundaries and dependency direction.
   constraints. Mention manifest, SDK, Gradle, or dependency changes and their
   compatibility effects when present, not as a checklist for unrelated work.
 
-## Show changed Android contracts
+## When asked for an Android code walkthrough
 
 Show actual changed UI-state types, screen inputs/callbacks, ViewModel actions,
 navigation arguments, or repository signatures that matter to the change. Include

@@ -10,8 +10,8 @@ apart, because each one's value depends on not being another:
 
 Each round:
 
-1. **Review.** Coordinate reviewers as [the skill](../SKILL.md) describes, then
-   validate.
+1. **Review.** Give an independent reviewer the agreed outcomes and evidence as
+   [the skill](../SKILL.md) describes. Resolve material uncertainty before fixing.
 2. **Decide.** A Clean verdict ends the loop.
 3. **Fix.** Send the validated findings, with the report paths, to an
    implementer: the agent that wrote the change,
@@ -28,8 +28,8 @@ Each round:
 Then review again, with fresh reviewers, scoped to the fixes:
 
 - Check each earlier finding off: fixed, declined with a reason, or still open.
-- Review the fixes themselves through the lenses that apply, and through
-  `audit`, so an over-built fix is caught before it lands.
+- Check the promised behavior at the affected boundary. Reuse the implementer's
+  audit evidence; flag unnecessary complexity only when it has a consequence.
 - Make sure the fixes did not harm anything else: trace the callers of what they
   touched and rerun the checks they could affect.
 - Weigh the implementer's evidence against a finding honestly and withdraw the
