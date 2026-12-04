@@ -1,49 +1,110 @@
 ---
 name: refine
 description: >-
-  Agree on a product outcome, the simplest behavior that delivers it, meaningful
-  edge cases, and how to observe success. Use to sharpen an idea,
-  clarify a draft, or resolve a product decision during implementation.
+  Talk an idea through with the human, one question at a time, until the
+  product outcome, its edge cases, and how to observe success are agreed. Use to
+  sharpen an idea, clarify a draft, or resolve a product decision during
+  implementation.
 ---
 
 # Refine
 
-Settle the promise to the user, caller, or operator. Apply [adhd](../adhd/SKILL.md).
+Refinement is a conversation. The human decides what the product promises; you
+investigate facts, raise the cases they haven't thought of, and recommend. Apply
+[adhd](../adhd/SKILL.md).
 
-1. **Start with their journey.** Who is trying to do what? What happens today?
-   Check the product, callers, and prior decisions before asking the human.
-   Recommend the simplest behavior that meets the need, including using an
-   existing capability if it already does the job.
-2. **Explore the cases that could change the promise.** Walk through the ordinary
-   path, then the plausible exception that matters most. What should the person
-   see if an action fails, is interrupted, or is repeated? What must still work
-   for existing users? Follow the answers; this is a conversation, not a checklist.
-3. **Agree on how to tell.** Separate acceptance (what must be true) from
-   validation (where we could observe it). Choose the simplest observation that
-   would distinguish success from a believable failure. A build or suite result
-   alone doesn't say what happened to the user.
+**A recommendation is not a decision.** When the product could reasonably behave
+more than one way, ask. Don't pick an answer and move on, even when you're
+confident. Expect several questions for any idea that isn't trivial; a
+refinement that ends without asking any has usually assumed its way through.
 
-For example: *After a refund succeeds but its response is lost, a retry shows
-the original refund and the customer receives one credit.* Check the returned
+## What to settle
+
+1. **The journey.** Who is trying to do what, and what happens today? Read the
+   product, callers, and prior decisions first so your questions are informed.
+   Recommend the simplest behavior that meets the need, including an existing
+   capability if it already does the job.
+2. **The cases that could change the promise.** Walk the ordinary path, then
+   each plausible exception: the action fails, is interrupted, is repeated, or
+   meets empty, existing, or conflicting data. What should the person see? What
+   must still work for existing users? Each case with more than one reasonable
+   answer is a question.
+3. **How to tell.** Separate acceptance (what must be true) from validation
+   (where we could observe it). Agree on the simplest observation that would
+   distinguish success from a believable failure. A build or suite result alone
+   doesn't say what happened to the user.
+
+For example: _After a refund succeeds but its response is lost, a retry shows
+the original refund and the customer receives one credit._ Check the returned
 refund and the provider's recorded credits; the same receipt ID could hide a
-second payment. The choice of lock or index can wait.
+second payment.
 
-## Ask only for decisions that matter
+## Ask
 
-Ask one numbered question at a time in chat and wait. Ask when the answer
-changes the outcome, its evidence, scope, or a real constraint. Explain genuine
-alternatives and their consequences; offer a recommendation the human can
-accept or change. If you lack the facts to recommend, ask directly. Don't
-reopen settled decisions or turn reversible coding choices into questions.
+Ask in chat, **one numbered question at a time**, and wait for the answer.
+Continue the count across the refinement. Each question:
 
-Only the lead asks the human. If delegating investigation, ask for facts and
-open questions, not decisions or implementation. Resolve conflicting evidence;
-silence isn't agreement.
+- Covers one decision about what the product does, for whom, or how we'll know.
+- Offers the genuinely different options, each with its practical consequence.
+  Use as many as the decision has; don't invent options to fill a list.
+- Puts your recommendation last, labelled, with why it fits.
+- Ends with a yes/no question proposing the recommendation, so the human can
+  answer in one word. Accept yes, no, another option, or their own answer.
 
-## Stop when another person could recognize success
+> **Question 2: Retrying a refund whose response was lost**
+>
+> 1. **Reject the retry** — No duplicate credit, but the customer can't find out
+>    whether the refund went through.
+> 2. **Issue a new refund** — Simple, but the customer may be credited twice.
+> 3. **Return the original refund (Recommended)** — The customer sees the result
+>    and is credited once.
+>
+> Should a retry return the original refund?
 
-Read back the outcome, the ordinary and consequential edge cases, and how to
-observe them. Note agreed constraints, exclusions, and any explicitly deferred
-product decisions. Hand that agreement forward in chat. Use [spec](../spec/SKILL.md)
-only if the cases or shared contracts need more precision. Refinement itself
-doesn't create files or start implementation.
+After each answer, follow where it leads: what does it imply for failures,
+permissions, existing users, and scope? Surface conflicts between answers
+instead of choosing between them.
+
+Answer from evidence only what evidence can answer: how the product behaves
+today, what callers exist, what was already decided. If you lack the facts to
+recommend, ask a plain question. Silence isn't agreement.
+
+Leave to implementation only what the human would never notice: a lock versus an
+index, file layout, naming. If a coding choice changes what someone sees, what
+it costs, or what can go wrong, it is a product question.
+
+Only the lead asks the human. Delegated investigators return facts and open
+questions, not decisions or implementation.
+
+## Finish
+
+Finish when another person could recognize success and **every product decision
+came from the human**, not from an assumption. Only the human can defer a
+question or rule it out of scope.
+
+End with a readout that defines the agreement. It always has these two parts:
+
+- **Desired outcome:** who can do what once this ships, in a sentence or two,
+  written so someone outside the conversation would understand it.
+- **Success criteria:** a numbered list. Each criterion states a starting
+  condition, an action, the result that must be observed, and where to observe
+  it. Cover the ordinary journey and every agreed edge case. Each must be
+  checkable by someone who wasn't here; "works correctly" is not a criterion.
+
+Then note agreed constraints and exclusions, anything explicitly deferred, and
+how many questions were answered.
+
+> **Desired outcome:** A customer who retries a refund after a timeout finds out
+> whether it went through and is credited exactly once.
+>
+> **Success criteria**
+>
+> 1. Given a refund that succeeded but whose response was lost, when the
+>    customer retries, the original refund is returned. Check the returned
+>    refund ID and that the provider records one credit.
+> 2. Given two separately authorized refunds for the same amount, both are
+>    credited. Check the provider records two credits.
+
+Hand that readout forward in chat; later stages build and review against it. Use
+[spec](../spec/SKILL.md) only if the cases or shared contracts need more
+precision. Refinement doesn't create files or start implementation.
