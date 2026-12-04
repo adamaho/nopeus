@@ -30,9 +30,21 @@ refinement that ends without asking any has usually assumed its way through.
    must still work for existing users? Each case with more than one reasonable
    answer is a question.
 3. **How to tell.** Separate acceptance (what must be true) from validation
-   (where we could observe it). Agree on the simplest observation that would
-   distinguish success from a believable failure. A build or suite result alone
-   doesn't say what happened to the user.
+   (how someone checks it). Refine the feedback loop as carefully as the
+   behavior: an agent that can't check its own work can't finish it. For each
+   criterion, work out who or what can observe the result, through which
+   surface, and whether the implementing agent can run that check itself.
+   - Find the loops that already exist: a browser the agent can drive, an
+     emulator or device, a CLI, a local API, seeded data, an existing harness.
+   - Prefer the check closest to what the person experiences. A UI change is
+     checked by an agent using the screen in a browser, not by a component test
+     alone. A build or suite result doesn't say what happened to the user.
+   - When the loop isn't obvious, is missing, or needs something only the
+     human has (credentials, a device, a paid service, their own eyes), ask.
+     Building the missing loop may be part of the work; that is a scope question.
+   - Choose the simplest observation that would distinguish success from a
+     believable failure, and say so when a criterion can only be judged by the
+     human.
 
 For example: _After a refund succeeds but its response is lost, a retry shows
 the original refund and the customer receives one credit._ Check the returned
@@ -87,9 +99,10 @@ End with a readout that defines the agreement. It always has these two parts:
 - **Desired outcome:** who can do what once this ships, in a sentence or two,
   written so someone outside the conversation would understand it.
 - **Success criteria:** a numbered list. Each criterion states a starting
-  condition, an action, the result that must be observed, and where to observe
-  it. Cover the ordinary journey and every agreed edge case. Each must be
-  checkable by someone who wasn't here; "works correctly" is not a criterion.
+  condition, an action, the result that must be observed, and how it is
+  checked: the surface, the tool, and whether an agent or the human does it.
+  Cover the ordinary journey and every agreed edge case. Each must be checkable
+  by someone who wasn't here; "works correctly" is not a criterion.
 
 Then note agreed constraints and exclusions, anything explicitly deferred, and
 how many questions were answered.
@@ -104,6 +117,8 @@ how many questions were answered.
 >    refund ID and that the provider records one credit.
 > 2. Given two separately authorized refunds for the same amount, both are
 >    credited. Check the provider records two credits.
+> 3. After a retry, the order page shows one refund with its status. An agent
+>    checks this in the browser against the local app with the sandbox provider.
 
 Hand that readout forward in chat; later stages build and review against it. Use
 [spec](../spec/SKILL.md) only if the cases or shared contracts need more
