@@ -26,11 +26,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Amp CLI
-        run: |
-          curl -fsSL https://ampcode.com/install.sh | bash
-          echo "$HOME/.amp/bin" >> "$GITHUB_PATH"
-
       - name: Sync to Amp User Skills
         env:
           AMP_API_KEY: ${{ secrets.AMP_API_KEY }}
