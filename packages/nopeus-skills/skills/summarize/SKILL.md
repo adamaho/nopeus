@@ -31,7 +31,9 @@ Use [adhd](../adhd/SKILL.md). Don't generate a data file, document, or page.
 
 ## Reply in chat
 
-1. **Outcome and journey.** Lead with what the person can do now. For a changed
+1. **Outcome and journey.** Lead with what the person can do now. For a prep or
+   lower-layer task with no end-user change yet, lead with what foundation or
+   caller migration landed and which downstream tasks it unblocks. For a changed
    workflow, give the action and observed result, including the edge case that
    matters. Distinguish what worked, what failed, and what wasn't exercised.
 2. **Show the evidence.** For visible changes, attach or display captioned
@@ -60,13 +62,23 @@ the outcome rather than behind a disclosure.
 
 ## Workflow handoffs
 
-- **Approval:** identify the task and proposed revision. Deliver the summary
-  before `orchestrate` asks for approval; the summary does not grant it.
-- **Unattended:** give the same per-task summary in the conversation before
-  integration, including known issues. Continue without asking for approval.
-- **Final:** cover the whole outcome, relevant task/graph status, verified
-  revisions, and what is merged, released, or still open. Include the PR or
-  ticket link as supporting evidence, not as a substitute for the reply.
+- **Graph status in Mermaid:** for every workflow handoff brief (`Approval`,
+  `Unattended`, and `Final`), render the current task graph as a Mermaid
+  flowchart instead of a plain-text status line. Follow
+  [graph](../graph/SKILL.md)'s layout (top-to-bottom grouped layer `subgraph`s
+  when layered, with prerequisite-to-dependent arrows), and show each task's
+  status (and integrated commit when landed) using plain text labels and status
+  markers (such as `✓ integrated`, `▶ awaiting-human-review`, `○ blocked`)
+  without hardcoded node colors.
+- **Approval:** identify the task, proposed revision, and Mermaid graph state.
+  Deliver the summary before `orchestrate` asks for approval; the summary does
+  not grant it.
+- **Unattended:** give the same per-task summary (including the Mermaid graph
+  state and known issues) in the conversation before integration. Continue
+  without asking for approval.
+- **Final:** cover the whole outcome, the final Mermaid graph state with
+  verified revisions, and what is merged, released, or still open. Include the
+  PR or ticket link as supporting evidence, not as a substitute for the reply.
 - A worker returns the summary and screenshot evidence to its coordinator for
   delivery. Refresh stale facts before relaying it. A request to summarize
   does not authorize edits, PR comments, or integration.

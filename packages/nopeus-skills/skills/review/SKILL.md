@@ -41,7 +41,10 @@ doesn't settle it. Mark unresolved claims as such.
    takes which action, what they should observe, and where the consequence is
    visible. Start at the real entry point. Exercise the ordinary journey and
    challenge the relevant edge cases and regressions. For a fix, try the same
-   failing case on base and head when possible.
+   failing case on base and head when possible. For a prep or lower-layer task
+   in a bottom-up graph, check its layer contract and existing-caller
+   regressions at that layer's boundary; defer end-to-end user-entry journeys
+   to upper wiring tasks and combined feature reviews.
 2. **Choose evidence that can tell the difference.** Reuse an existing result
    on the reviewed revision if it exercised that path and asserted the outcome.
    Otherwise run the smallest credible check: use the screen, call the API and

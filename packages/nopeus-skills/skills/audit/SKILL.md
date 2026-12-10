@@ -14,7 +14,8 @@ agreed journey, edge cases, and constraints. Apply [adhd](../adhd/SKILL.md).
 - **Scope and structure:** look for existing capabilities that already deliver
   the result. For each proposed option, abstraction, dependency, or fallback,
   ask which current need it serves. Trim what adds no behavior or useful
-  boundary. Fewer lines alone aren't a benefit.
+  boundary, except planned foundation building blocks whose consumers live in
+  downstream tasks of the active graph. Fewer lines alone aren't a benefit.
 - **Guarantees:** before removing a guard, field, or layer, trace what it
   protects. Keep defenses for untrusted input, permissions, realistic failures,
   concurrency, and data integrity. Check compatibility with existing data and

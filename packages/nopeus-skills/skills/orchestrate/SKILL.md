@@ -151,9 +151,11 @@ rely on when they come back:
 
 - Every task is validated and independently reviewed, and a task whose checks
   fail or whose review is `Blocked` does not integrate.
-- Summarize each task in the human's conversation before it integrates. Include
-  its ID, revision, and outcome so the human can read it later. Don't wait for
-  a response in an unattended run.
+- Deliver a per-task brief in the human's conversation before it integrates,
+  always using [summarize](../summarize/SKILL.md) (load it again if it is no
+  longer in context—never write an ad-hoc summary from memory). Include its ID,
+  revision, outcome, and current graph state so the human can read it later.
+  Don't wait for a response in an unattended run.
 - What `review` would have left for the human to accept, such as a declined
   Warning, goes into that task's brief as a `Known issue`, and the task
   integrates.
@@ -173,14 +175,16 @@ decision in one place so the human can review the whole.
 This section describes the default. In an unattended run, deliver the brief in chat, skip
 the wait, and integrate as below.
 
-For every task proposed for the feature branch, give an approval brief in chat with
-[summarize](../summarize/SKILL.md) before asking for approval. Load `summarize`
-again if it is no longer in context; it defines the brief, so do not write one
-from memory. Give it the task ID, the proposed commit, the feature-branch
-revision it is compared with, and the current graph with statuses. Verify and refresh the worker's
-handoff against the final proposed commit, validation, and independent review
-first; findings `review` leaves for the human belong in the brief. An internal worker
-summary, passing checks, or a commit link alone does not satisfy this step.
+For every task proposed for the feature branch, always give the approval brief in
+chat using [summarize](../summarize/SKILL.md) before asking for approval. Load
+`summarize` again if it is no longer in context; it defines the brief (including
+the Mermaid graph state), so never write an ad-hoc brief from memory. Give it
+the task ID, the proposed commit, the feature-branch revision it is compared
+with, and the current graph with statuses and integrated commits. Verify and
+refresh the worker's handoff against the final proposed commit, validation, and
+independent review first; findings `review` leaves for the human belong in the
+brief. An internal worker summary, passing checks, or a commit link alone does
+not satisfy this step.
 
 Then ask for explicit approval of that change. Do not defer the brief until the
 final feature summary, the PR, or after integration; the PR reviews the whole,
@@ -253,11 +257,12 @@ with trunk by merging trunk in, unless the repository requires a rebase, and
 rerun the checks that the update could affect. If trunk's changes alter behavior a human already approved, say so
 in the final brief.
 
-Load `summarize` again if it is no longer in context, then write its final
-handoff brief for the whole outcome. Give it trunk as the base, the feature
-branch as the head, and the final graph, so integrated, verified, blocked, and
-awaiting-human-review work stay distinct. Do not imply integration means release
-or that a final brief retroactively approves changes.
+Always use [summarize](../summarize/SKILL.md) for the final handoff brief: load
+it again if it is no longer in context, and do not write one from memory. Give
+it trunk as the base, the feature branch as the head, and the final graph with
+statuses and integrated commits so integrated, verified, blocked, and
+awaiting-human-review work stay distinct in its Mermaid graph. Do not imply
+integration means release or that a final brief retroactively approves changes.
 
 Then open one PR from the feature branch to trunk with
 [create-pr](../create-pr/SKILL.md). If tasks remain blocked or unapproved, ask

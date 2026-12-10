@@ -107,9 +107,10 @@ assuming the previous context survived. Keep incomplete stages open.
 
 ## Hand off to the human
 
-Ensure `orchestrate` gives each task's summary in chat before integration,
-then asks for approval unless the run is unattended. Independent correctness
-review and a summary do not themselves grant human approval.
+Ensure `orchestrate` always loads and uses [summarize](../summarize/SKILL.md) to
+deliver each task's brief (including the Mermaid graph state) in chat before
+integration, then asks for approval unless the run is unattended. Independent
+correctness review and a brief do not themselves grant human approval.
 
 Load `summarize` at the end of work and give its final handoff for the combined
 outcome directly in chat; it defines the brief, so do not write one from memory. Then

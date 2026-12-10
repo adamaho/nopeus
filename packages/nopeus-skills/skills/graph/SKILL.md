@@ -39,15 +39,19 @@ handoff rather than assuming workers inherit the conversation.
 
 For each task, record:
 
-- **ID and outcome:** stable identifier and observable contribution.
+- **ID, layer, and outcome:** stable identifier, stage or layer label (such as
+  Prep, Contracts/Schema, Core Logic, API, or UI/Wiring), and concrete
+  contribution.
 - **Scope:** affected components, exclusions, and relevant code references.
 - **Context:** task-specific requirements and relevant shared intent and contracts
   sufficient for an agent starting without conversation history.
 - **Prerequisites:** task IDs and why each must integrate before this task starts.
 - **Coordination:** shared files, schemas, resources, or contracts that constrain
   parallel work, including any required serialization.
-- **Acceptance and evidence:** observable outcomes, relevant checks, and the
-  feature acceptance examples this task covers.
+- **Acceptance and evidence:** checks at the task's own boundary, relevant
+  repository checks, and which feature acceptance examples this task covers—or
+  which planned downstream task(s) consume it when it is a prep or lower-layer
+  building block.
 - **Execution record:** status, worker and checkout when assigned, planning and
   feature-branch revisions used, blockers, validation and review evidence, human
   approval,
@@ -63,6 +67,38 @@ expectations.
 Include necessary information directly; use code references as supporting evidence,
 not as a substitute for instructions. This skill plans handoffs without dispatching
 workers.
+
+## Plan bottom-up by default
+
+Decompose work bottom-up by default rather than into thin vertical slices:
+
+- **Prep first:** when existing code or contracts need to change to make room for
+  the feature, schedule preparatory refactor tasks first and update all existing
+  callers in the same task so the codebase stays consistent and green before new
+  feature layers begin.
+- **Technical layers going up:** build the new feature cleanly layer by layer
+  (for example: contracts/schema → core logic → API/integration → UI/wiring),
+  stacking each layer on the integrated layer below until the top wiring task(s)
+  connect everything into the finished feature.
+- **Strict order between layers, parallel within a layer:** upper layers wait
+  until their prerequisite lower-layer tasks integrate into the feature branch.
+  When a single layer is too large for one coherent commit or has independent
+  parts (such as separate modules, services, or components), split it
+  horizontally within that layer so sibling tasks stay small and can run in
+  parallel once the layer below lands. Every integrated commit must still leave
+  the feature branch working.
+- **Verify each layer at its own boundary:** prep tasks prove existing callers
+  are updated and existing behavior still works with no regressions; lower-layer
+  tasks prove their own contract and behavior at that layer's boundary (such as
+  unit, contract, or integration checks) and name the planned downstream task(s)
+  that will consume new building blocks so unwired foundation code is not
+  treated as dead code; top wiring tasks and combined verification prove the
+  end-to-end feature acceptance examples across the full stack.
+
+Depart from bottom-up only when the human explicitly asks for thin vertical
+slices or another breakdown, or when the work is genuinely flat and has no real
+layers (such as independent bug fixes—keep those parallel instead of inventing
+artificial layers).
 
 ## Define small changes on a feature branch
 
@@ -99,11 +135,14 @@ feature branch,
 its required decisions are settled, and its resources are available. Written code,
 passing checks, or human approval alone do not satisfy an integration dependency.
 
-Plan for all ready, independent tasks to run concurrently. Do not impose an
-arbitrary worker limit or serialize unrelated tasks. Execution may launch as many
-workers and independent reviewers as useful within available tool, environment,
-and user limits. Account for shared resources and semantic conflicts, not just
-file overlap; record the reason when work must be sequential.
+Plan for all ready, independent tasks—such as sibling tasks within the same
+layer or genuinely unrelated work—to run concurrently once their prerequisites
+integrate. Do not impose an arbitrary worker limit or serialize unrelated tasks,
+and do not parallelize upper layers ahead of the lower layers they build on.
+Execution may launch as many workers and independent reviewers as useful within
+available tool, environment, and user limits. Account for shared resources and
+semantic conflicts, not just file overlap; record the reason when work must be
+sequential.
 
 Require isolated checkouts for parallel workers, such as detached worktrees;
 named task branches are not required. Workers start from the current feature
@@ -124,9 +163,12 @@ after their required checks and review, without pretending code was integrated.
 
 Before each implementation task integrates, require:
 
-- Behavioral evidence and repository checks covering the proposed change.
+- Layer-appropriate evidence (caller regression checks for prep, boundary and
+  contract checks for lower layers, end-to-end acceptance for wiring and
+  combined checks) and repository checks covering the proposed change.
 - Independent agent correctness review, including relevant regressions.
-- A human-facing explanation and concrete diff or commit for approval.
+- A human-facing approval brief produced with [summarize](../summarize/SKILL.md)
+  (including the concrete diff or commit and current Mermaid graph state).
 - Explicit human approval of that change before it reaches the feature branch,
   unless the human asked for an unattended run. Then the task moves from
   `validating` to `integrated`, and the final PR is the approval.
@@ -172,9 +214,13 @@ context survived or invent prior approval. Keep unaffected work progressing.
 
 Present a flowchart in the conversation, showing stable task IDs, short outcomes,
 prerequisite-to-dependent arrows, and the overall feature outcome. Explain arrow
-direction. Use Mermaid where supported; split large graphs into an overview and
-detail charts. Derive the chart from task dependencies rather than making
-it a second authority. Check acceptance coverage, including combined behavior.
+direction. Use Mermaid where supported; for layered bottom-up graphs, order the
+chart top-to-bottom from prep through each layer to the feature outcome and
+group each stage/layer in a labeled `subgraph` so sibling parallel tasks appear
+together inside their layer. Split large graphs into an overview and detail
+charts. Derive the chart from task dependencies rather than making it a second
+authority. Check acceptance coverage across the full stack, including combined
+behavior.
 
 Create tickets only when requested, using [create-ticket](../create-ticket/SKILL.md)
 to publish the requested graph context; tickets are not a prerequisite for planning
