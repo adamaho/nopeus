@@ -16,6 +16,7 @@ The canonical collection of shared agent skills, organized as the workspace pack
 - `orchestrate`: coordinate parallel graph tasks on a feature branch, with validation, independent review, and human approval before each task merges, then open one PR.
 - `create-pr`: concise pull request titles and descriptions.
 - `create-ticket`: concise product tickets and bug reports.
+- `ship`: take a change or open PR through rebasing onto base, watching CI and review comments with recommendations, applying approved fixes, and merging when ready.
 
 The shared installer also includes `effect`, installed directly from
 [Kit Langton's skills](https://github.com/kitlangton/skills). Third-party skills
@@ -38,7 +39,9 @@ feature branch: `orchestrate` requires that review and, unless you ask it to run
 unattended, explicit human approval before integrating
 each task as one commit on that branch, then opens one PR from the branch to
 trunk. Workers may make any number of checkpoint commits. Tickets are created
-only when requested. `adhd` applies throughout.
+only when requested. `ship` takes a finished change or open PR the rest of the
+way: rebasing onto its base branch, watching CI and review comments, bringing
+recommendations to the human, and merging once ready. `adhd` applies throughout.
 
 ## Installation
 
