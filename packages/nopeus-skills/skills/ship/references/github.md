@@ -28,6 +28,16 @@ query($owner: String!, $repo: String!, $number: Int!) {
       mergeable
       mergeStateStatus
       reviewDecision
+      reviewRequests(first: 50) {
+        nodes {
+          requestedReviewer {
+            __typename
+            ... on User { login }
+            ... on Team { slug }
+            ... on Bot { login }
+          }
+        }
+      }
       reviewThreads(first: 100) {
         pageInfo { hasNextPage endCursor }
         nodes {
@@ -83,6 +93,8 @@ Key fields to inspect:
 - `reviews.nodes`: look for top-level review bodies and `CHANGES_REQUESTED`
   reviews whose author has not submitted a later `APPROVED` or `DISMISSED`
   review.
+- `reviewRequests.nodes`: reviewers with a pending review or re-review request,
+  used to report who is pending and avoid duplicate re-review requests.
 - `comments.nodes`: look for substantive conversation comments from humans or
   review bots; ignore pure status-badge comments (deploy previews, coverage
   tables) unless they report an error.
@@ -154,6 +166,20 @@ do not have a resolvable thread ID; write longer text to a temp file and use
 ```bash
 gh pr comment "$PR_NUMBER" --body-file /path/to/reply.txt
 ```
+
+## Request a re-review
+
+When a reviewer's latest review is `CHANGES_REQUESTED` and all of their
+comments have been addressed, re-request their review after pushing fixes and
+posting replies:
+
+```bash
+gh pr edit "$PR_NUMBER" --add-reviewer "$REVIEWER_LOGIN"
+```
+
+Pass multiple logins as a comma-separated list (or repeat `--add-reviewer`).
+Use `"@copilot"` to re-request GitHub Copilot. Non-Copilot review bots
+typically re-run automatically on push and may not accept reviewer requests.
 
 ## Check allowed merge methods and merge
 

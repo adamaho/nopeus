@@ -28,15 +28,16 @@ An explicit request to ship authorizes committing in-scope working changes,
 creating a feature branch if currently on trunk, opening or updating the PR
 with [create-pr](../create-pr/SKILL.md), rebasing the PR branch onto its base
 and pushing with `--force-with-lease`, watching CI and review activity,
-applying user-approved fixes, replying to and resolving approved threads, and
-merging the PR once every readiness gate passes.
+applying user-approved fixes, replying to and resolving approved threads,
+re-requesting review from reviewers who requested changes, and merging the PR
+once every readiness gate passes.
 
 It does not authorize:
 
 - Force-pushing the base or trunk branch, or overwriting commits someone else
   pushed to the PR branch.
-- Editing code for review comments, replying to reviewers, or resolving threads
-  before the human approves the recommendations.
+- Editing code for review comments, replying to reviewers, resolving threads, or
+  re-requesting review before the human approves the recommendations.
 - Converting a draft PR to ready for review without asking, unless the human
   explicitly asked to undraft it.
 - Bypassing branch protections, ignoring failing checks, or merging over
@@ -96,8 +97,8 @@ stacked parent branch). Never assume the base is literally `main`.
 ## Watch the PR
 
 Read [GitHub operations](references/github.md) for the exact `gh` and GraphQL
-commands to inspect checks, review threads, replies, thread resolution, and
-merge eligibility.
+commands to inspect checks, review threads, replies, thread resolution,
+re-requesting review, and merge eligibility.
 
 Monitor four signals for the current head SHA:
 
@@ -211,7 +212,12 @@ Once the user approves (all or per number):
      close it, unless the user explicitly asked you to resolve it.
 4. **Update the PR description** using [create-pr](../create-pr/SKILL.md) style
    if approved fixes materially changed what the PR does.
-5. Return to [Watch the PR](#watch-the-pr) for the new head SHA.
+5. **Request a re-review when changes were requested.** For each reviewer whose
+   latest review state is `CHANGES_REQUESTED` and all of whose comments were
+   addressed (fixed, pushed back on, or deferred), re-request their review once
+   fixes are pushed and replies are posted. Skip re-requesting if a re-review
+   from them is already pending or if any of their comments were skipped.
+6. Return to [Watch the PR](#watch-the-pr) for the new head SHA.
 
 ## Merge when ready
 
