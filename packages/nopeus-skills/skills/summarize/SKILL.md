@@ -4,7 +4,7 @@ description: >-
   Explain a diff, branch, commit, or PR directly in chat: outcomes, user
   journeys, screenshots, decisions, Git line counts, and the changed-file tree.
   Use for “what changed?”, approval briefs, and final handoffs in implement or
-  orchestrate. Use review to find defects.
+  swarm. Use review to find defects.
 ---
 
 # Summarize
@@ -62,17 +62,11 @@ the outcome rather than behind a disclosure.
 
 ## Workflow handoffs
 
-- **Graph status in Mermaid:** for every workflow handoff brief (`Approval`,
-  `Unattended`, and `Final`), render the current task graph as a Mermaid
-  flowchart instead of a plain-text status line. Follow
-  [graph](../graph/SKILL.md)'s layout (top-to-bottom grouped layer `subgraph`s
-  when layered, with prerequisite-to-dependent arrows), and show each task's
-  status (and integrated commit when landed) using plain text labels and status
-  markers (such as `✓ integrated`, `▶ awaiting-human-review`, `○ blocked`)
-  without hardcoded node colors.
-- **Approval:** identify the task, proposed revision, and Mermaid graph state.
-  Deliver the summary before `orchestrate` asks for approval; the summary does
-  not grant it.
+- **Graph status:** for every graph handoff render the current Mermaid
+  flowchart using [swarm's layout and emoji markers](../swarm/references/graph.md).
+  Include landed commits. Don't invent a graph for a standalone summary.
+- **Approval:** identify each task and proposed revision in the checkpoint.
+  Deliver the summary before `swarm` asks for approval; the summary does not grant it.
 - **Unattended:** give the same per-task summary (including the Mermaid graph
   state and known issues) in the conversation before integration. Continue
   without asking for approval.

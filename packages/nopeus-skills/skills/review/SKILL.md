@@ -4,7 +4,7 @@ description: >-
   Independently check whether a code change delivers its promised outcomes
   and preserves existing guarantees. Use to review a diff, branch, commit,
   PR, or file, answer "is this safe to merge?", and review tasks in implement
-  or orchestrate. Report defects; run the separate review-and-fix loop when asked.
+  or swarm. Report defects; run the separate review-and-fix loop when asked.
 ---
 
 # Review
@@ -24,7 +24,7 @@ When intent is missing, say what you cannot judge.
 One independent reviewer is the default. If you authored any of the change,
 delegate to a fresh session with the scope and intent, without the author's
 rationale. If that is impossible in a standalone review, label the report
-`Not independent: reviewed by the authoring session`. Inside `orchestrate`,
+`Not independent: reviewed by the authoring session`. Inside `swarm`,
 missing independence blocks the review.
 
 A coordinator delegates rather than reviewing its workers' code. Split by
@@ -93,7 +93,7 @@ Lead with the exact comparison, verdict, and counts. Then:
 | Clean | No Critical or Warning. Notes are optional. This is a findings verdict, not proof of unexercised outcomes. |
 
 Reviewers report; they never edit or approve their own fixes. For “review and
-fix” and each `orchestrate` task, follow the [review-and-fix loop](references/loop.md).
+fix” and each implementation task in `swarm`, follow the [review-and-fix loop](references/loop.md).
 Only post when explicitly asked; follow [posting](references/posting.md).
 [Summarize](../summarize/SKILL.md) uses the evidence to brief the human. The
 workflow's required checks and approval gates still apply.

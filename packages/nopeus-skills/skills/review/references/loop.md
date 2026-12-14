@@ -1,7 +1,7 @@
 # The review-and-fix loop
 
 Run this loop when the human asks for the findings to be fixed, and for every
-task inside [orchestrate](../../orchestrate/SKILL.md). It keeps three roles
+implementation task inside [swarm](../../swarm/SKILL.md). It keeps three roles
 apart, because each one's value depends on not being another:
 
 - **Reviewers** find problems and never edit.
@@ -42,7 +42,8 @@ Findings close by severity:
 
 - **Critical:** fixed or withdrawn. The implementer cannot decline it.
 - **Warning:** fixed, or declined by the implementer with a reason. A declined
-  Warning goes to the human to accept or reject.
+  Warning goes to the human to accept or reject. For unattended delivery,
+  follow [swarm's known-issue rule](../../swarm/references/implementation.md).
 - **Note:** the implementer's call. It applies the ones it agrees with, lists
   the ones it skipped, and they are not re-reviewed.
 
@@ -54,5 +55,5 @@ Stop the loop and go to the human, with both sides' evidence, when:
   human's decision and not the implementer's;
 - a round makes no progress and the same findings come back.
 
-Outside `orchestrate`, the loop edits the working tree and does not commit. End
+Outside an implementation graph, the loop edits the working tree and does not commit. End
 with the last report, a list of what was changed, and anything left open.

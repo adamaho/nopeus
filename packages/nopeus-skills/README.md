@@ -3,6 +3,36 @@
 The canonical collection of shared agent skills, organized as the workspace package
 `@adamaho/nopeus-skills`. It is public on GitHub and is not published to npm. Each skill uses the portable `SKILL.md` format.
 
+## Example prompts
+
+Ask in plain language. To choose a skill explicitly, include its name in the
+prompt. For example, try these in the same conversation:
+
+1. **Refine:** “Use `refine` to help me define what counts as an offline device. Ask one question at a time.”
+2. **Plan:** “Use `swarm` to plan an offline device filter. Show me the approach and task graph, then stop for feedback.”
+3. **Execute:** “Run the approved graph. Let me review the contracts first, then run the rest unattended and open one PR.”
+4. **Review:** “Use `review` to check whether stale data can make an offline device appear online. Report findings only.”
+
+Or ask for the whole workflow in one prompt:
+
+> Use `implement` to add an offline device filter. Clarify the edge cases with
+> me, show me the graph before coding, and let me approve each layer. Open a
+> PR once the complete feature has been verified.
+
+### Focused requests
+
+| Skill           | Example prompt                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `design`        | Design the device health API. Show how the table would handle missing or stale data.                                           |
+| `swarm`         | Investigate map lag in parallel. Check rendering, data updates, and network traffic. Report the evidence before changing code. |
+| `audit`         | Audit device health for duplicated state and unnecessary tests. Tell me what we can safely remove.                             |
+| `summarize`     | Summarize this branch. Show the operator journey, screenshots, and what remains unverified.                                    |
+| `create-ticket` | Draft a bug ticket from these reproduction steps. Include expected and actual behavior.                                        |
+| `create-pr`     | Open a PR for this branch with a short title and factual bullets. Leave it open for review.                                    |
+| `ship`          | Ship this PR. Watch CI and reviews, bring me proposed fixes, and merge when all checks and approvals pass.                     |
+| `adhd`          | Explain this migration in plain language. Lead with the decision I need to make.                                               |
+| `effect`        | Use Effect to model retries and timeouts for the device health request in TypeScript.                                          |
+
 ## Skills
 
 - `adhd`: clear, concise communication on any topic.
@@ -11,9 +41,8 @@ The canonical collection of shared agent skills, organized as the workspace pack
 - `summarize`: explain outcomes directly in chat, with journeys, screenshots, decisions, Git line totals, and the changed-file tree. Include code excerpts on request.
 - `review`: independently challenge the product promises and report defects, or run a review-and-fix loop when asked.
 - `audit`: simplify plans, code, and tests while preserving agreed outcomes and guarantees.
-- `graph`: maintain tasks, dependencies, parallelism constraints, and completion evidence in context.
-- `implement`: take an idea through planning, human-approved tasks on a feature branch, and a PR to trunk in one conversation.
-- `orchestrate`: coordinate parallel graph tasks on a feature branch, with validation, independent review, and human approval before each task merges, then open one PR.
+- `swarm`: plan a task graph, coordinate parallel investigations, audits or reviews, or execute and resume implementation.
+- `implement`: connect refinement, swarm execution, and independent review from an idea through a verified PR.
 - `create-pr`: concise pull request titles and descriptions.
 - `create-ticket`: concise product tickets and bug reports.
 - `ship`: take a change or open PR through rebasing onto base, watching CI and review comments with recommendations, applying approved fixes, and merging when ready.
@@ -25,23 +54,19 @@ stay in their original repositories so updates come from their authors.
 Install the whole collection so references between skills, such as
 `refine` → `adhd`, remain available. Skill names stay unchanged across harnesses.
 
-`implement` resolves intent with `refine`, then uses
-`graph` and `orchestrate` to plan and coordinate the work. Planning stays in
-conversation context; workers receive complete task prompts. No planning files
-are persisted. Ready independent tasks run in parallel within available capacity.
+Use `refine` → `swarm` → `review` independently or ask `implement` to connect
+the workflow. `swarm` replaces the former `graph` and `orchestrate` skills.
+Ask it to plan only, run an agreed graph, or investigate a question. It confirms
+[model choices](skills/swarm/references/models.md) before dispatch and prefers
+Code Mode when available, with native agents as a fallback.
 
-`design` guides structural decisions. `summarize` explains each proposed change
-and the combined outcome in chat, using Git for change sizes. `audit` simplifies
-plans and code. `review` is the independent check on each task: its reviewers never edit the
-change, and its loop sends findings to the task's worker until the task is
-clean. Every graph runs on one
-feature branch: `orchestrate` requires that review and, unless you ask it to run
-unattended, explicit human approval before integrating
-each task as one commit on that branch, then opens one PR from the branch to
-trunk. Workers may make any number of checkpoint commits. Tickets are created
-only when requested. `ship` takes a finished change or open PR the rest of the
-way: rebasing onto its base branch, watching CI and review comments, bringing
-recommendations to the human, and merging once ready. `adhd` applies throughout.
+For multi-task implementation, review the technical direction and Mermaid task
+graph together before work starts. Plans stay in conversation. Each task gets
+independent review and a brief before integration as one commit on the feature
+branch. Approve each task by default, group approvals by layer, or explicitly
+request unattended execution. The combined feature gets its own validation
+and review. Delivery defaults to one PR to trunk; request local-only work to
+stop before publishing. Use `ship` separately to take a PR through merge.
 
 ## Installation
 
