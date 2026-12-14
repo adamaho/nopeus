@@ -32,6 +32,8 @@ Try to disprove each meaningful removal. Trace what it protects through callers,
 tests, and relevant framework behavior. Check public contracts, existing data,
 errors, lifecycle, permissions, untrusted input, concurrency, and data integrity
 as relevant. Count downstream tasks in the active graph as consumers.
+Preserve intentional migration boundaries. If their purpose is unclear,
+ask before removing them.
 
 Keep anything whose safe removal is uncertain. Judge total complexity across
 the affected system. Moving complexity or cutting lines alone earns nothing.

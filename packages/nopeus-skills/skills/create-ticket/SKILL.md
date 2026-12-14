@@ -4,7 +4,7 @@ description: >-
   Write, rewrite, or shorten titles and descriptions for user stories, bugs,
   and technical tasks. Use when the user asks to draft a ticket,
   create an issue, define acceptance criteria, or turn feedback into a ticket.
-  Default to concise factual bullets; preserve supplied specs and use the spec
+  Default to concise factual bullets; preserve supplied specs and use the design
   skill when a new spec is requested.
 ---
 
@@ -33,7 +33,7 @@ Ask only if the distinction would change the ticket.
 - **Existing spec:** preserve its structure, agreed scope, and decisions. Keep
   necessary detail, including architecture, contracts, dependencies, and
   acceptance examples. Short-format restrictions do not apply.
-- **New spec requested:** use [spec](../spec/SKILL.md) to write it, then return
+- **New spec requested:** use [design](../design/SKILL.md) to write it, then return
   here for ticket delivery.
 - **Unresolved decisions:** name them and keep the spec as a draft until resolved.
 

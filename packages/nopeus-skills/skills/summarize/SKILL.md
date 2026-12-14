@@ -4,7 +4,7 @@ description: >-
   Explain a diff, branch, commit, or PR directly in chat: outcomes, user
   journeys, screenshots, decisions, Git line counts, and the changed-file tree.
   Use for “what changed?”, approval briefs, and final handoffs in implement or
-  orchestrate. Also supplies design guidance for specs. Use review to find defects.
+  orchestrate. Use review to find defects.
 ---
 
 # Summarize
@@ -83,18 +83,9 @@ the outcome rather than behind a disclosure.
   delivery. Refresh stale facts before relaying it. A request to summarize
   does not authorize edits, PR comments, or integration.
 
-## Design guidance for specs and walkthroughs
+## Platform walkthroughs
 
 Use the references that match the work: [React](references/react.md),
 [Android](references/android.md), and [backend and APIs](references/backend.md).
-They explain which platform contracts and observations matter.
-
-- Organize by feature or domain, following the repository layout. Keep related
-  code local; add a shared abstraction only for a concrete need.
-- Show ownership, dependency direction, and where dependencies are wired when
-  they explain an outcome or constraint. Keep private details behind public
-  contracts; consider inputs, outputs, errors, and compatibility for consumers.
-- When [spec](../spec/SKILL.md) calls, work inside the existing spec. Label
-  proposed interfaces as proposals. Record only change-specific decisions and
-  exceptions; a small map or consumer example can replace a paragraph. Follow
-  explicit decisions and surface material conflicts to [refine](../refine/SKILL.md).
+Explain agreed [design](../design/SKILL.md) decisions through actual callers,
+ownership, and dependency direction when they clarify the outcome.

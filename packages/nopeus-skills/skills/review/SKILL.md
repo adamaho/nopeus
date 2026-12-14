@@ -54,7 +54,9 @@ doesn't settle it. Mark unresolved claims as such.
 3. **Investigate concrete risks.** Trace changed contracts into unchanged
    callers. Check for unintended removals, weakened assertions, missing access
    controls, or failures that lose or expose data. Go deeper where the boundary
-   changed. Report structural complexity only when you can explain what it
+   changed. Use [design](../design/SKILL.md) to assess changed boundaries
+   against real callers and agreed migration constraints. Report structural
+   complexity only when you can explain what it
    breaks or makes materially harder; reuse [audit](../audit/SKILL.md) findings
    when available.
 4. **State the limits.** Separate observations from code traces, previews,

@@ -7,7 +7,7 @@ The canonical collection of shared agent skills, organized as the workspace pack
 
 - `adhd`: clear, concise communication on any topic.
 - `refine`: agree on the outcome, the simplest behavior that delivers it, and how to check meaningful edge cases.
-- `spec`: clarify acceptance examples and shared contracts when refinement alone isn't enough.
+- `design`: work backwards from consumers to shared contracts and architectural decisions; write specifications on request.
 - `summarize`: explain outcomes directly in chat, with journeys, screenshots, decisions, Git line totals, and the changed-file tree. Include code excerpts on request.
 - `review`: independently challenge the product promises and report defects, or run a review-and-fix loop when asked.
 - `audit`: simplify plans, code, and tests while preserving agreed outcomes and guarantees.
@@ -25,12 +25,12 @@ stay in their original repositories so updates come from their authors.
 Install the whole collection so references between skills, such as
 `refine` → `adhd`, remain available. Skill names stay unchanged across harnesses.
 
-`implement` resolves intent with `refine` and, when useful, `spec`, then uses
+`implement` resolves intent with `refine`, then uses
 `graph` and `orchestrate` to plan and coordinate the work. Planning stays in
 conversation context; workers receive complete task prompts. No planning files
 are persisted. Ready independent tasks run in parallel within available capacity.
 
-`summarize` supplies shared design guidance and explains each proposed change
+`design` guides structural decisions. `summarize` explains each proposed change
 and the combined outcome in chat, using Git for change sizes. `audit` simplifies
 plans and code. `review` is the independent check on each task: its reviewers never edit the
 change, and its loop sends findings to the task's worker until the task is

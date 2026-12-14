@@ -20,6 +20,8 @@ Apply [adhd](../adhd/SKILL.md) throughout.
 Read agreed intent, any existing spec, relevant code, and repository instructions.
 Identify the actual trunk branch, existing behavior, shared contracts, acceptance
 examples, and required checks. Reuse settled decisions and existing tasks.
+Use [design](../design/SKILL.md) to settle shared boundaries before dividing
+work. Carry relevant architectural constraints and their rationale into tasks.
 Use [refine](../refine/SKILL.md) for unanswered questions affecting behavior,
 architecture, contracts, or scope. Block affected tasks and dependents until those
 decisions are resolved; independent work can remain ready.
@@ -227,7 +229,8 @@ to publish the requested graph context; tickets are not a prerequisite for plann
 or execution. The final PR from the feature branch is part of the workflow and is
 opened through [create-pr](../create-pr/SKILL.md) during execution.
 
-Return the graph, ready work, parallelism constraints, and unresolved blockers
+Return the graph with the proposed approach, meaningful tradeoffs, validation
+plan, ready work, parallelism constraints, and unresolved blockers
 in the conversation. This skill prepares tasks and execution requirements;
 it does not launch workers, implement tasks, perform reviews, create tickets or
 PRs, or integrate changes.

@@ -60,18 +60,15 @@ independent work when another part is blocked.
 | Stage | Skill | Result |
 | --- | --- | --- |
 | Resolve intent | [refine](../refine/SKILL.md), when decisions are missing | Agreed outcome, meaningful edge cases, constraints, and how to observe success. |
-| Clarify contracts | [spec](../spec/SKILL.md), when useful | Precise acceptance examples, observations, and any necessary shared contracts. |
 | Plan tasks | [graph](../graph/SKILL.md) | In-context tasks, dependencies, parallelism constraints, completion requirements, and a flowchart. |
 | Coordinate implementation | [orchestrate](../orchestrate/SKILL.md) | A feature branch, parallel workers, validation, independent review, and human-approved integration of each task into that branch. |
 | Check changes | [review](../review/SKILL.md) | A review-and-fix loop on each task, run by `orchestrate`, and a review of the combined feature. |
 | Explain changes | [summarize](../summarize/SKILL.md) | A brief for each human approval and one for the combined outcome. |
 | Propose the feature | [create-pr](../create-pr/SKILL.md) | One PR from the feature branch to trunk. |
 
-Use `spec` only to clarify intent that needs more structure; do not rewrite settled
-requirements into a mandatory document. Let `graph` use agreed intent directly
-when sufficient. Load `summarize` and apply its shared design guidance during
-planning and implementation, and load [audit](../audit/SKILL.md) to simplify within
-agreed scope.
+Use [design](../design/SKILL.md) for structural decisions during planning and
+implementation and [audit](../audit/SKILL.md) to simplify within agreed scope.
+Use agreed intent directly; no separate design document is required.
 
 Delegate execution management to `orchestrate`: it schedules all ready independent
 tasks within available capacity, supplies complete worker prompts, validates and

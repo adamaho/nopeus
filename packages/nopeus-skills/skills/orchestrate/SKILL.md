@@ -50,9 +50,9 @@ the feature branch, task IDs, prerequisites, shared contracts, acceptance exampl
 and any existing implementation or approval evidence. A separate spec document
 is not required.
 
-Load [summarize](../summarize/SKILL.md), using the agent's skill tool or by reading
-the linked `SKILL.md` when no such tool exists. Use its shared design guidance and
-relevant references for implementation and human briefs. If the graph lacks
+Use [design](../design/SKILL.md) for structural decisions and
+[summarize](../summarize/SKILL.md) for human briefs. Load skills with the
+agent's skill tool or read the linked `SKILL.md` when unavailable. If the graph lacks
 a consequential decision, return the gap to `implement` when called by that workflow; when called
 directly, explain the gap and use the relevant planning skill within authorized
 scope. Block only affected work rather than inventing requirements.
@@ -62,6 +62,10 @@ commits, validation, reviews, and any PR already open for the branch. Reconcile 
 graph with evidence and reuse existing work. If context or approval evidence is
 missing, recover it or ask for what is needed before affected work continues.
 Never assume that prior intent or approval survived a session boundary.
+
+Before multi-task implementation, present the [graph](../graph/SKILL.md)
+and proposed direction together and wait for approval unless already approved
+or explicitly unattended. Plan approval does not authorize task integration.
 
 ## Confirm model assignments
 
@@ -96,7 +100,8 @@ Construct a complete prompt for each worker, including:
 - Task ID, outcome, scope, exclusions, and the current planning revision.
 - Relevant shared intent, exact contracts, settled decisions, and integrated
   prerequisites; do not assume the worker inherits conversation context.
-- Acceptance examples, required checks, and relevant design guidance.
+- Acceptance examples, required checks, and relevant [design](../design/SKILL.md)
+  guidance, including why architectural constraints exist.
 - Assigned checkout, the feature-branch revision it starts from, and relevant
   code references.
 - [audit](../audit/SKILL.md) guidance for simplicity and useful test coverage.

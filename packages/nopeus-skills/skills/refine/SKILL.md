@@ -120,6 +120,7 @@ how many questions were answered.
 > 3. After a retry, the order page shows one refund with its status. An agent
 >    checks this in the browser against the local app with the sandbox provider.
 
-Hand that readout forward in chat; later stages build and review against it. Use
-[spec](../spec/SKILL.md) only if the cases or shared contracts need more
-precision. Refinement doesn't create files or start implementation.
+Hand that readout forward in chat; later stages build and review against it.
+Use [design](../design/SKILL.md) when technical constraints affect product
+choices or shared contracts need clarification. Refinement doesn't create
+files or start implementation.
