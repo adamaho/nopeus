@@ -28,8 +28,8 @@ Each round:
 Then review again, with fresh reviewers, scoped to the fixes:
 
 - Check each earlier finding off: fixed, declined with a reason, or still open.
-- Check the promised behavior at the affected boundary. Reuse the implementer's
-  audit evidence; flag unnecessary complexity only when it has a consequence.
+- Check the promised behavior at the affected boundary. Independently audit
+  the fixes and their tests for simpler ways to preserve that behavior.
 - Make sure the fixes did not harm anything else: trace the callers of what they
   touched and rerun the checks they could affect.
 - Weigh the implementer's evidence against a finding honestly and withdraw the

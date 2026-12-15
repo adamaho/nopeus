@@ -48,8 +48,8 @@ prevent integration, even when unattended.
 ## Integrate serially
 
 1. Refresh the worker handoff against the proposed change. Use
-   [summarize](../../summarize/SKILL.md) to deliver the task brief in chat
-   before integration, including review issues and the current graph. Obtain
+   [summarize](../../summarize/SKILL.md) to give a compact task update in chat
+   before integration, including unresolved review issues. Obtain
    approval at the agreed cadence. Keep independent work moving while waiting.
    Send feedback through the correction loop.
 2. For explicitly unattended work, still give the brief but skip the wait.

@@ -38,8 +38,8 @@ Or ask for the whole workflow in one prompt:
 - `adhd`: clear, concise communication on any topic.
 - `refine`: agree on the outcome, the simplest behavior that delivers it, and how to check meaningful edge cases.
 - `design`: work backwards from consumers to shared contracts and architectural decisions; write specifications on request.
-- `summarize`: explain outcomes directly in chat, with journeys, screenshots, decisions, Git line totals, and the changed-file tree. Include code excerpts on request.
-- `review`: independently challenge the product promises and report defects, or run a review-and-fix loop when asked.
+- `summarize`: pair outcomes with verification in chat. Standalone and final summaries add screenshots for visual changes and a changed-file tree with Git statuses and line counts.
+- `review`: independently check behavior, audit code and tests for safe simplifications, and report findings. Run a review-and-fix loop when asked.
 - `audit`: simplify plans, code, and tests while preserving agreed outcomes and guarantees.
 - `swarm`: plan a task graph, coordinate parallel investigations, audits or reviews, or execute and resume implementation.
 - `implement`: connect refinement, swarm execution, and independent review from an idea through a verified PR.

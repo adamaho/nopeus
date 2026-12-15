@@ -1,8 +1,8 @@
 ---
 name: review
 description: >-
-  Independently check whether a code change delivers its promised outcomes
-  and preserves existing guarantees. Use to review a diff, branch, commit,
+  Independently check correctness, regressions, unnecessary complexity, and
+  test necessity. Use to review a diff, branch, commit,
   PR, or file, answer "is this safe to merge?", and review tasks in implement
   or swarm. Report defects; run the separate review-and-fix loop when asked.
 ---
@@ -55,11 +55,15 @@ doesn't settle it. Mark unresolved claims as such.
    callers. Check for unintended removals, weakened assertions, missing access
    controls, or failures that lose or expose data. Go deeper where the boundary
    changed. Use [design](../design/SKILL.md) to assess changed boundaries
-   against real callers and agreed migration constraints. Report structural
-   complexity only when you can explain what it
-   breaks or makes materially harder; reuse [audit](../audit/SKILL.md) findings
-   when available.
-4. **State the limits.** Separate observations from code traces, previews,
+   against real callers and agreed migration constraints.
+4. **Audit independently.** Apply [audit](../audit/SKILL.md) to the code and
+   tests in every review. Form your own judgment from callers and assertions
+   before comparing with the implementer's findings. What could disappear
+   without losing behavior or protection? On the combined branch, consider
+   the whole implementation, even if each task passed review on its own.
+   Report safe simplifications as Notes: name what can go and what still
+   protects the outcome. Escalate only for a credible failure or lost guarantee.
+5. **State the limits.** Separate observations from code traces, previews,
    mocks, builds, and suite totals. If the journey wasn't exercised, say
    `not exercised`, why, and what would settle it. Missing evidence doesn't
    establish either success or a defect.

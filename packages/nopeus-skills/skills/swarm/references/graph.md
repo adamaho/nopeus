@@ -47,7 +47,7 @@ detail views. Derive status from evidence, not a separate tracking file.
 | ✅ | Integrated, or verified for evidence-only work |
 | 🔴 | Blocked (give reason and resume condition) |
 
-Show the current graph at planning, approval and unattended handoffs, material
-replanning, human blockers, resume, completion, and on request. Keep other
-updates short. For planning alone, stop here. For execution, use the
+Show the current graph at planning, material replanning, human blockers,
+resume, completion, and on request. Keep routine task updates short, including
+approval and unattended handoffs. For planning alone, stop here. For execution, use the
 [implementation gates](implementation.md).
