@@ -111,6 +111,15 @@ their own directive line because they only suppress the following line. No
 autofix is offered because removing a comment requires deciding whether its
 intent belongs in clearer code, types, or documentation.
 
+To block `eslint-disable*` directives in Oxlint itself, set
+`options: { respectEslintDisableDirectives: false }` in your root
+`oxlint.config.ts` (Oxlint supports this option only in root configs, not
+extended configs). Because Oxlint 1.92 has no native switch to ignore
+`oxlint-disable*` directives, consumers who want to ban inline disabling
+altogether should pair Oxlint with a separate parser-based preflight (for
+example, parsing repository JS/TS/JSX files with `oxc-parser` and rejecting any
+comments).
+
 ### nopeus/no-export-assignment
 
 Rejects TypeScript's CommonJS `export = value` syntax; use named ESM exports or

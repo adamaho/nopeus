@@ -15,6 +15,7 @@ catalog:
   "@oxlint/plugins": 1.92.0
   "@types/node": 26.6.6
   effect: 4.1.2
+  oxc-parser: 0.163.0
   oxc-resolver: 11.24.2
   oxfmt: 0.77.0
   oxlint: 1.92.0

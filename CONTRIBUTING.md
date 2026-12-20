@@ -32,14 +32,16 @@ completed change:
 pnpm check
 ```
 
-This runs the repository format check first, then lets Turbo run package-level
-lint, Vitest, and TypeScript tasks in parallel where packages define them.
+This runs the repository format check and standalone no-comments preflight
+first, then lets Turbo run package-level lint, Vitest, and TypeScript tasks in
+parallel where packages define them.
 
 Useful focused commands:
 
 - `pnpm fmt` formats the repository
 - `pnpm fmt:check` checks formatting without writing changes
-- `pnpm lint` runs package lint tasks through Turbo
+- `pnpm lint:comments` runs the standalone parser-based no-comments preflight across repository JS/TS/JSX files
+- `pnpm lint` runs the standalone no-comments preflight and package lint tasks through Turbo
 - `pnpm turbo run test:unit` runs all package Vitest suites through Turbo
 - `pnpm tsc` runs package TypeScript tasks through Turbo
 
@@ -138,6 +140,14 @@ comment-like text inside strings, templates, regexes, and JSX text.
 Express intent through clear names, explicit types, structured modules, tests,
 and package READMEs instead of inline comments. Do not use self-suppressing
 `oxlint-disable` or `eslint-disable` comments to bypass the rule.
+
+Because Oxlint 1.92 has no native switch to ignore `oxlint-disable*` directives,
+root `pnpm lint`, `pnpm check`, and CI lint also run `pnpm lint:comments`
+(`scripts/check-no-comments.mjs`), a standalone `oxc-parser` preflight across
+tracked and non-ignored JS/TS/JSX files. It rejects all comments—including
+blanket, named, line, and next-line `oxlint-disable` and `eslint-disable`
+directives—independent of Oxlint suppression, while keeping hashbangs and
+preserving comment-like text in strings, regexes, and JSX text.
 
 ## Commit Messages
 

@@ -3,6 +3,9 @@ import { defineConfig } from "oxlint";
 
 export default defineConfig({
   extends: [builtins],
+  options: {
+    respectEslintDisableDirectives: false,
+  },
   jsPlugins: [{ name: "nopeus", specifier: "./src/index.ts" }],
   rules: {
     "nopeus/no-comments": "error",

@@ -40,7 +40,7 @@ jobs:
         uses: ./.github/actions/setup-pnpm
 
       - name: Lint
-        run: pnpm turbo run lint
+        run: pnpm run lint
 
   fmt:
     name: fmt
