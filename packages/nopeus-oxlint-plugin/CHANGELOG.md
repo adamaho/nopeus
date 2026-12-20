@@ -1,5 +1,38 @@
 # @adamaho/nopeus-oxlint-plugin
 
+## 0.13.0
+
+### Minor Changes
+
+- 9496cd8: Replace `nopeus/require-public-jsdoc` (removed) with `nopeus/no-comments` in
+  `/base` (inherited by `/effect`). Reject all JavaScript and TypeScript
+  comments—including line, block, JSDoc, JSX, HTML-style script comments, and
+  directives—while preserving hashbangs and comment-like text inside strings,
+  templates, regexes, and JSX text. Note that Oxlint's engine still honors
+  self-suppressing `oxlint-disable` / `oxlint-disable-line` (and `eslint-disable`
+  equivalents).
+
+  Move `nopeus/require-effect-construction-spacing` out of `/base` so it is
+  enabled only in `/effect`.
+
+- 9496cd8: Add `nopeus/no-relative-parent-import-types` to `/base` (inherited by `/effect`)
+  and `nopeus/no-effect-v3-import-types` to `/effect` so TypeScript inline
+  `import(...)` and `typeof import(...)` types (`TSImportType`) cannot evade
+  parent-directory or Effect v3 split-package restrictions.
+
+  Both rules inspect `TSImportType` nodes only to avoid duplicate diagnostics with
+  `import/no-relative-parent-imports` and `eslint/no-restricted-imports`, and the
+  Effect rule reuses the `/effect` preset's restricted v3 package definitions.
+  Standalone `@adamaho/nopeus-oxlint-config` remains built-in Oxlint rules only.
+
+### Patch Changes
+
+- 9496cd8: Fix Effect lint rule edge cases:
+
+  - `nopeus/no-effect-runners-in-library`: detect Effect runners passed as instance `.pipe(...)` or standalone `pipe(...)` stages, and resolve `runtimeEntryPoints` against a stable repository root so running Oxlint from a nested directory cannot exempt nested files or break configured entrypoints.
+  - `nopeus/no-inline-live-layer`: detect curried live Layer constructors and layer arrays passed to `Effect.provide` and Layer combinators.
+  - `nopeus/require-fetch-abort-signal`: accept `fetch` options objects and signal values wrapped in `satisfies` or parentheses (such as `{ method: "POST", signal } satisfies RequestInit`).
+
 ## 0.12.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @adamaho/nopeus-oxlint-config
 
+## 0.8.0
+
+### Minor Changes
+
+- 9496cd8: Reject focused Vitest tests in test and spec files across JavaScript and
+  TypeScript extensions (including `.cjs`, `.mjs`, `.cts`, and `.mts`) using
+  Oxlint's `vitest/no-focused-tests` rule.
+
 ## 0.7.0
 
 ### Minor Changes
