@@ -114,11 +114,8 @@ intent belongs in clearer code, types, or documentation.
 To block `eslint-disable*` directives in Oxlint itself, set
 `options: { respectEslintDisableDirectives: false }` in your root
 `oxlint.config.ts` (Oxlint supports this option only in root configs, not
-extended configs). Because Oxlint 1.92 has no native switch to ignore
-`oxlint-disable*` directives, consumers who want to ban inline disabling
-altogether should pair Oxlint with a separate parser-based preflight (for
-example, parsing repository JS/TS/JSX files with `oxc-parser` and rejecting any
-comments).
+extended configs). Oxlint 1.92 has no equivalent setting for `oxlint-disable*`
+directives.
 
 ### nopeus/no-export-assignment
 

@@ -5,11 +5,10 @@
   "scripts": {
     "changeset": "changeset",
     "changeset:status": "changeset status",
-    "check": "pnpm fmt:check && pnpm lint:comments && turbo run lint test:unit tsc",
+    "check": "pnpm fmt:check && turbo run lint test:unit tsc",
     "clean": "turbo run clean && rimraf node_modules",
     "dev": "turbo run dev --ui=tui",
-    "lint": "pnpm lint:comments && turbo run lint",
-    "lint:comments": "node scripts/check-no-comments.mjs",
+    "lint": "turbo run lint",
     "changeset:publish": "changeset publish",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
@@ -19,7 +18,6 @@
   "devDependencies": {
     "@adamaho/nopeus-oxfmt-config": "workspace:*",
     "@changesets/cli": "catalog:",
-    "oxc-parser": "catalog:",
     "oxfmt": "catalog:",
     "rimraf": "catalog:",
     "turbo": "catalog:"
