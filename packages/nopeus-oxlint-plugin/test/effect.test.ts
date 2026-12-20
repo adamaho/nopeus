@@ -13,6 +13,7 @@ const canonicalRules = [
   "nopeus/no-module-level-mutable-state",
   "nopeus/require-fetch-abort-signal",
   "nopeus/no-effect-runners-in-library",
+  "nopeus/no-entry-imports",
   "nopeus/no-effect-v3-import-types",
   "nopeus/no-fallible-effect-promise",
   "nopeus/no-try-catch",
@@ -33,7 +34,7 @@ const canonicalRules = [
   "nopeus/no-unknown-returns",
   "nopeus/no-unknown-type-aliases",
   "nopeus/no-unsafe-dictionary-type",
-  "nopeus/prefer-effect-platform-services",
+  "nopeus/no-node-imports",
   "nopeus/prefer-effect-void",
   "nopeus/require-effect-fn-name",
   "nopeus/require-effect-namespace",
@@ -73,17 +74,10 @@ test("keeps Effect-only rules out of the general TypeScript preset", () => {
   expect(base.rules).toHaveProperty("nopeus/no-relative-parent-import-types", "error");
   expect(base.rules).not.toHaveProperty("nopeus/require-public-jsdoc");
   expect(base.rules).not.toHaveProperty("nopeus/no-try-catch");
+  expect(base.rules).not.toHaveProperty("nopeus/no-node-imports");
+  expect(base.rules).not.toHaveProperty("nopeus/no-entry-imports");
   expect(base.rules).not.toHaveProperty("nopeus/no-effect-v3-import-types");
   expect(base.rules).not.toHaveProperty("nopeus/require-effect-construction-spacing");
-});
-
-test("configures the runtime boundary from explicit entrypoints", () => {
-  const config = effect({ packageName: "nopeus", runtimeEntryPoints: ["src/main.ts"] });
-
-  expect(config.rules?.["nopeus/no-effect-runners-in-library"]).toEqual([
-    "error",
-    { allowFiles: ["src/main.ts"] },
-  ]);
 });
 
 test("keeps the syntax policy independent of the native Effect toolchain", () => {
@@ -108,11 +102,12 @@ test("rejects a package name without a project segment", () => {
   );
 });
 
-test("the Effect preset enables every canonical plugin rule", () => {
+test("the Effect preset uses registered rules and leaves the narrower platform rule opt-in", () => {
   const config = effect({ packageName: "nopeus" });
-  for (const name of Object.keys(plugin.rules)) {
-    expect(config.rules).toHaveProperty("nopeus/" + name);
-  }
-  expect(plugin.rules).not.toHaveProperty("require-service-make-layer");
-  expect(plugin.rules).not.toHaveProperty("require-public-jsdoc");
+  const enabled = Object.keys(config.rules)
+    .filter((name) => name.startsWith("nopeus/"))
+    .map((name) => name.slice("nopeus/".length));
+  expect(Object.keys(plugin.rules).sort()).toEqual(
+    [...enabled, "prefer-effect-platform-services"].sort(),
+  );
 });

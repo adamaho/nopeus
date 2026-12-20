@@ -201,6 +201,27 @@ function builtinName(source: string): string {
   return source.startsWith("node:") ? source.slice(5) : source;
 }
 
+export function platformReplacement(
+  source: string,
+  parent: ESTree.Node | null,
+  test: boolean,
+): Replacement | undefined {
+  const module = builtinName(source);
+  const symbols = symbolReplacements.get(module);
+  if (symbols && parent?.type === "ImportDeclaration") {
+    for (const specifier of parent.specifiers) {
+      if (specifier.type !== "ImportSpecifier" || !isValueSpecifier(parent, specifier)) continue;
+      const name = importedName(specifier);
+      if (test && module === "http" && name === "createServer") {
+        return { effect: "NodeHttpServer.layerTest", provider: "@effect/platform-node" };
+      }
+      const replacement = symbols.get(name);
+      if (replacement) return replacement;
+    }
+  }
+  return moduleReplacements.get(module);
+}
+
 function importedName(specifier: ESTree.ImportSpecifier): string {
   return specifier.imported.type === "Identifier"
     ? specifier.imported.name

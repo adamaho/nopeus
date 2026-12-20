@@ -2,9 +2,11 @@ import { eslintCompatPlugin } from "@oxlint/plugins";
 
 import { noEffectRunnersInLibraryRule } from "./effect/rules/no-effect-runners-in-library.ts";
 import { noEffectV3ImportTypesRule } from "./effect/rules/no-effect-v3-import-types.ts";
+import { noEntryImportsRule } from "./effect/rules/no-entry-imports.ts";
 import { noFallibleEffectPromiseRule } from "./effect/rules/no-fallible-effect-promise.ts";
 import { noInlineLiveLayerRule } from "./effect/rules/no-inline-live-layer.ts";
 import { noModuleLevelMutableStateRule } from "./effect/rules/no-module-level-mutable-state.ts";
+import { noNodeImportsRule } from "./effect/rules/no-node-imports.ts";
 import { noTryCatchRule } from "./effect/rules/no-try-catch.ts";
 import { noUnscopedForkRule } from "./effect/rules/no-unscoped-fork.ts";
 import { noUntypedEffectErrorsRule } from "./effect/rules/no-untyped-effect-errors.ts";
@@ -43,10 +45,12 @@ const nopeusPlugin = eslintCompatPlugin({
     "require-test-location": requireTestLocationRule,
     "no-effect-runners-in-library": noEffectRunnersInLibraryRule,
     "no-effect-v3-import-types": noEffectV3ImportTypesRule,
+    "no-entry-imports": noEntryImportsRule,
     "no-fallible-effect-promise": noFallibleEffectPromiseRule,
     "no-try-catch": noTryCatchRule,
     "no-inline-live-layer": noInlineLiveLayerRule,
     "no-module-level-mutable-state": noModuleLevelMutableStateRule,
+    "no-node-imports": noNodeImportsRule,
     "require-fetch-abort-signal": requireFetchAbortSignalRule,
     "no-unscoped-fork": noUnscopedForkRule,
     "no-untyped-effect-errors": noUntypedEffectErrorsRule,

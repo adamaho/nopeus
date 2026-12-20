@@ -5,7 +5,6 @@ import { effectV3RestrictedImportsOption } from "./effect/restricted-v3-imports.
 
 export interface NopeusEffectOptions {
   readonly packageName: string;
-  readonly runtimeEntryPoints?: readonly string[];
 }
 
 export function serviceKeyPrefixFromPackageName(packageName: string): string {
@@ -17,7 +16,7 @@ export function serviceKeyPrefixFromPackageName(packageName: string): string {
   return "@" + projectName + "/";
 }
 
-export default function effect({ packageName, runtimeEntryPoints = [] }: NopeusEffectOptions) {
+export default function effect({ packageName }: NopeusEffectOptions) {
   return defineConfig({
     ...base,
     rules: {
@@ -26,13 +25,14 @@ export default function effect({ packageName, runtimeEntryPoints = [] }: NopeusE
       "nopeus/no-effect-v3-import-types": "error",
       "nopeus/no-module-level-mutable-state": "error",
       "nopeus/require-fetch-abort-signal": "error",
-      "nopeus/no-effect-runners-in-library": ["error", { allowFiles: [...runtimeEntryPoints] }],
+      "nopeus/no-effect-runners-in-library": "error",
+      "nopeus/no-entry-imports": "error",
       "nopeus/no-fallible-effect-promise": "error",
       "nopeus/no-try-catch": "error",
       "nopeus/no-inline-live-layer": "error",
       "nopeus/no-unscoped-fork": "error",
       "nopeus/no-untyped-effect-errors": "error",
-      "nopeus/prefer-effect-platform-services": "error",
+      "nopeus/no-node-imports": "error",
       "nopeus/prefer-effect-void": "error",
       "nopeus/require-effect-construction-spacing": "error",
       "nopeus/require-effect-fn-name": "error",

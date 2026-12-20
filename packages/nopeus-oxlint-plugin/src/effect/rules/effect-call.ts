@@ -1,12 +1,17 @@
 import type { ESTree, Scope, SourceCode, Variable } from "@oxlint/plugins";
 
 export interface ModuleBindings {
+  readonly barrelSource: string;
   readonly barrelName: string;
   readonly moduleName: string;
 }
 
-export function moduleBindings(moduleName: string, barrelName: string): ModuleBindings {
-  return { barrelName, moduleName };
+export function moduleBindings(
+  moduleName: string,
+  barrelName: string,
+  barrelSource = "effect",
+): ModuleBindings {
+  return { barrelSource, barrelName, moduleName };
 }
 
 function importedName(specifier: ESTree.ImportSpecifier): string {
@@ -99,7 +104,7 @@ function isModuleNamespace(
         return definition.node.type === "ImportNamespaceSpecifier";
       }
       return (
-        definition.parent.source.value === "effect" &&
+        definition.parent.source.value === bindings.barrelSource &&
         definition.node.type === "ImportSpecifier" &&
         importedName(definition.node) === bindings.barrelName
       );
@@ -130,7 +135,7 @@ function isBarrelModule(
   return (
     object.type === "Identifier" &&
     hasPropertyName(expression, bindings.barrelName, allowStringLiteral) &&
-    isNamespaceImport(sourceCode, object, "effect")
+    isNamespaceImport(sourceCode, object, bindings.barrelSource)
   );
 }
 
