@@ -39,10 +39,10 @@ export function isGlobalIdentifier(
   return variable === null || variable.defs.length === 0;
 }
 
-function isNamedModuleImport(
+function isNamedImport(
   sourceCode: SourceCode,
   identifier: ESTree.IdentifierReference,
-  bindings: ModuleBindings,
+  source: string,
   name: string,
 ): boolean {
   const variable = resolveVariable(sourceCode, identifier);
@@ -51,11 +51,37 @@ function isNamedModuleImport(
       (definition) =>
         definition.type === "ImportBinding" &&
         definition.parent?.type === "ImportDeclaration" &&
-        definition.parent.source.value === bindings.moduleName &&
+        definition.parent.source.value === source &&
         definition.node.type === "ImportSpecifier" &&
         importedName(definition.node) === name,
     ) === true
   );
+}
+
+function isNamespaceImport(
+  sourceCode: SourceCode,
+  identifier: ESTree.IdentifierReference,
+  source: string,
+): boolean {
+  const variable = resolveVariable(sourceCode, identifier);
+  return (
+    variable?.defs.some(
+      (definition) =>
+        definition.type === "ImportBinding" &&
+        definition.parent?.type === "ImportDeclaration" &&
+        definition.parent.source.value === source &&
+        definition.node.type === "ImportNamespaceSpecifier",
+    ) === true
+  );
+}
+
+function isNamedModuleImport(
+  sourceCode: SourceCode,
+  identifier: ESTree.IdentifierReference,
+  bindings: ModuleBindings,
+  name: string,
+): boolean {
+  return isNamedImport(sourceCode, identifier, bindings.moduleName, name);
 }
 
 function isModuleNamespace(
@@ -120,6 +146,66 @@ export function isModuleType(
     isModuleNamespace(sourceCode, typeName.left, bindings) &&
     typeName.right.name === name
   );
+}
+
+function isPipeProperty(member: ESTree.MemberExpression): boolean {
+  if (!member.computed && member.property.type === "Identifier") {
+    return member.property.name === "pipe";
+  }
+  return member.computed && member.property.type === "Literal" && member.property.value === "pipe";
+}
+
+const functionBindings = moduleBindings("effect/Function", "Function");
+
+function isStandalonePipe(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
+  if (isModuleCall(sourceCode, callee, functionBindings, "pipe")) return true;
+  if (callee.type === "Identifier") {
+    return isNamedImport(sourceCode, callee, "effect", "pipe");
+  }
+  if (callee.type !== "MemberExpression" || !isPipeProperty(callee)) return false;
+  if (callee.object.type === "Identifier") {
+    return (
+      isNamespaceImport(sourceCode, callee.object, "effect") ||
+      isModuleNamespace(sourceCode, callee.object, functionBindings)
+    );
+  }
+  return (
+    callee.object.type === "MemberExpression" &&
+    isBarrelModule(sourceCode, callee.object, functionBindings)
+  );
+}
+
+export function unwrapExpression(expression: ESTree.Expression): ESTree.Expression {
+  let current = expression;
+  while (
+    current.type === "ParenthesizedExpression" ||
+    current.type === "TSAsExpression" ||
+    current.type === "TSSatisfiesExpression" ||
+    current.type === "TSTypeAssertion" ||
+    current.type === "TSNonNullExpression"
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+export function pipeStages(
+  sourceCode: SourceCode,
+  call: ESTree.CallExpression,
+): readonly ESTree.CallExpression["arguments"][number][] {
+  if (call.callee.type === "Super") return [];
+  const callee = unwrapExpression(call.callee);
+  if (isStandalonePipe(sourceCode, callee)) {
+    return call.arguments.slice(1);
+  }
+  if (
+    callee.type === "MemberExpression" &&
+    callee.object.type !== "Super" &&
+    isPipeProperty(callee)
+  ) {
+    return call.arguments;
+  }
+  return [];
 }
 
 export function isModuleCall(

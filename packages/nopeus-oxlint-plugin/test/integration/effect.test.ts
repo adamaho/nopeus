@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { expect, test } from "vitest";
+
+import { testWorkspace } from "#test/helpers/workspace.ts";
 
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
 const oxlint = join(
@@ -198,3 +200,164 @@ test("constructor naming checks stay independent across files", () => {
     rmSync(directory, { recursive: true, force: true });
   }
 }, 60_000);
+
+test("effect CLI checks pipe runners, nested cwd entrypoints, curried/array layers, and satisfies fetch options", () => {
+  const workspace = testWorkspace();
+  try {
+    workspace.write(
+      "package.json",
+      JSON.stringify({ name: "workspace", private: true, type: "module" }),
+    );
+    workspace.write(".git", "gitdir: /tmp/example\n");
+    const effectModule = pathToFileURL(join(packageRoot, "src/effect.ts")).href;
+    const pluginModule = join(packageRoot, "src/index.ts");
+    const configPath = workspace.write(
+      "oxlint.config.ts",
+      `
+      import effect from ${JSON.stringify(effectModule)};
+      const policy = effect({
+        packageName: "fixture",
+        runtimeEntryPoints: ["src/main.ts", "packages/b/src/main.ts"],
+      });
+      export default {
+        ...policy,
+        jsPlugins: [{ name: "nopeus", specifier: ${JSON.stringify(pluginModule)} }],
+      };
+    `,
+    );
+
+    const rootEntry = workspace.write(
+      "src/main.ts",
+      `import { Effect, pipe } from "effect";
+      const program = Effect.succeed(1);
+      void program.pipe(Effect.runPromise);
+      void pipe(program, Effect.runSync);
+      const request = (url: string) =>
+        Effect.tryPromise({
+          try: (signal) => fetch(url, { method: "POST", signal } satisfies RequestInit),
+          catch: (cause) => cause,
+        });
+      void request;
+      `,
+    );
+
+    const allowedPackageEntry = workspace.write(
+      "packages/b/src/main.ts",
+      `import { Effect } from "effect";
+      void Effect.succeed(1).pipe(Effect.runPromise);
+      `,
+    );
+
+    const disallowedPackageMain = workspace.write(
+      "packages/a/src/main.ts",
+      `import { Context, Effect, Layer, pipe } from "effect";
+      class Users extends Context.Service<Users, { readonly id: string }>()("@fixture/Users") {}
+      const program = Effect.succeed(1);
+      void Effect.runPromise(program);
+      void program.pipe(Effect.runSync);
+      void pipe(program, Effect.runFork);
+      void program.pipe(Effect.provide(Layer.effect(Users)(Effect.succeed({ id: "1" }))));
+      void program.pipe(Effect.provide([Layer.sync(Users)(() => ({ id: "1" }))]));
+      `,
+    );
+
+    for (const cwd of [
+      workspace.root,
+      workspace.file("packages/a"),
+      workspace.file("packages/b"),
+      workspace.file("packages/b/src"),
+    ]) {
+      const accepted = spawnSync(
+        process.execPath,
+        [
+          oxlint,
+          "--config",
+          configPath,
+          "--no-ignore",
+          "--threads",
+          "1",
+          "--format",
+          "json",
+          rootEntry,
+          allowedPackageEntry,
+        ],
+        { cwd, encoding: "utf8", timeout: 60_000 },
+      );
+      expect(accepted.error).toBeUndefined();
+      expect(accepted.status, accepted.stdout + accepted.stderr).toBe(0);
+
+      const rejected = spawnSync(
+        process.execPath,
+        [
+          oxlint,
+          "--config",
+          configPath,
+          "--no-ignore",
+          "--threads",
+          "1",
+          "--format",
+          "json",
+          disallowedPackageMain,
+        ],
+        { cwd, encoding: "utf8", timeout: 60_000 },
+      );
+      expect(rejected.error).toBeUndefined();
+      expect(rejected.status, rejected.stdout + rejected.stderr).toBe(1);
+      const codes = JSON.parse(rejected.stdout).diagnostics.map(
+        (diagnostic: { code: string }) => diagnostic.code,
+      );
+      expect(codes).toEqual([
+        "nopeus(no-effect-runners-in-library)",
+        "nopeus(no-effect-runners-in-library)",
+        "nopeus(no-effect-runners-in-library)",
+        "nopeus(no-inline-live-layer)",
+        "nopeus(no-inline-live-layer)",
+      ]);
+    }
+
+    const relativeDisallowed = spawnSync(
+      process.execPath,
+      [
+        oxlint,
+        "--config",
+        configPath,
+        "--no-ignore",
+        "--threads",
+        "1",
+        "--format",
+        "json",
+        "src/main.ts",
+      ],
+      { cwd: workspace.file("packages/a"), encoding: "utf8", timeout: 60_000 },
+    );
+    expect(relativeDisallowed.error).toBeUndefined();
+    expect(relativeDisallowed.status, relativeDisallowed.stdout + relativeDisallowed.stderr).toBe(
+      1,
+    );
+    expect(
+      JSON.parse(relativeDisallowed.stdout).diagnostics.filter((diagnostic: { code: string }) =>
+        diagnostic.code.includes("no-effect-runners-in-library"),
+      ),
+    ).toHaveLength(3);
+
+    const relativeAllowed = spawnSync(
+      process.execPath,
+      [
+        oxlint,
+        "--config",
+        configPath,
+        "--no-ignore",
+        "--threads",
+        "1",
+        "--format",
+        "json",
+        "src/main.ts",
+      ],
+      { cwd: workspace.file("packages/b"), encoding: "utf8", timeout: 60_000 },
+    );
+    expect(relativeAllowed.error).toBeUndefined();
+    expect(relativeAllowed.status, relativeAllowed.stdout + relativeAllowed.stderr).toBe(0);
+  } finally {
+    workspace.cleanup();
+  }
+}, 120_000);
