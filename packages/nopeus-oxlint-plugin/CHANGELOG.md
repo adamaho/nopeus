@@ -1,5 +1,18 @@
 # @adamaho/nopeus-oxlint-plugin
 
+## 0.14.0
+
+### Minor Changes
+
+- 9113552: Restrict Effect runners and `NodeRuntime.runMain` to `*.entry.ts` files.
+  Reject importing or re-exporting those files, including type-only imports.
+  Remove the `runtimeEntryPoints` preset option and `allowFiles` rule option.
+  Rename startup files such as `main.ts` to `server.entry.ts` and update launch scripts.
+- 9113552: Restrict Node built-in imports to `*.platform.ts` files in the Effect preset,
+  including type imports, tests, and application entry files. The new
+  `nopeus/no-node-imports` rule replaces `nopeus/prefer-effect-platform-services`
+  in the preset. The narrower rule remains available separately.
+
 ## 0.13.0
 
 ### Minor Changes
