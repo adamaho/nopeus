@@ -15,6 +15,11 @@ internally use CommonJS remain allowed.
 The built-in `import/newline-after-import` rule requires a blank line after the
 last import before other code.
 
+Focused Vitest tests are rejected in test and spec files across JavaScript and
+TypeScript extensions (`.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts`,
+`.mts`) through the built-in `vitest/no-focused-tests` rule. Ordinary tests and
+non-test source files are unaffected.
+
 Package/test ownership is enforced separately by the custom plugin's `/base`
 and `/effect` presets.
 

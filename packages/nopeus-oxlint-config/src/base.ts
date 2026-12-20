@@ -13,8 +13,11 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ["**/*.{test,spec}.{js,jsx,ts,tsx}"],
+      files: ["**/*.{test,spec}.{js,jsx,cjs,mjs,ts,tsx,cts,mts}"],
       plugins: ["eslint", "typescript", "oxc", "unicorn", "import", "vitest"],
+      rules: {
+        "vitest/no-focused-tests": "error",
+      },
     },
   ],
 });
