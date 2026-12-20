@@ -128,6 +128,32 @@ config supplies `typescript/no-require-imports` and `import/no-commonjs` for
 CommonJS imports and JavaScript exports. The policy requires ESM source, not
 ESM-only dependencies.
 
+### nopeus/no-relative-parent-import-types
+
+Rejects relative parent-directory paths (`..`, `../...`, `./../...`, or normalized
+parent traversals) in TypeScript inline `import(...)` and `typeof import(...)`
+type expressions (`TSImportType`). Enabled in `/base` and inherited by `/effect`.
+
+Bad:
+
+```ts
+type SharedModule = typeof import("../shared.ts");
+type Shared = import("../../src/shared.ts").Shared;
+```
+
+Good:
+
+```ts
+type SharedModule = typeof import("#src/shared.ts");
+type Local = import("./local.ts").Local;
+```
+
+Oxlint's built-in `import/no-relative-parent-imports` checks static imports,
+re-exports, and dynamic `import(...)` expressions, so this rule inspects
+`TSImportType` nodes only and produces no duplicate diagnostics when combined
+with `@adamaho/nopeus-oxlint-config`. Same-directory `./` paths, package-local
+Node `#` aliases, and package specifiers remain allowed.
+
 ### nopeus/require-test-location
 
 Test files belong under the nearest package's `test/` directory, alongside
@@ -213,6 +239,34 @@ All three structure rules are errors in both `/base` and `/effect`. Include
 both `src` and `test` in the consuming project's lint command. Narrowly exclude
 deliberately invalid fixture projects, not ordinary test code. The built-in
 config package supplies filename casing separately.
+
+### nopeus/no-effect-v3-import-types
+
+Rejects v3 split Effect package specifiers (`@effect/platform`, `@effect/sql`,
+`@effect/rpc`, `@effect/cluster`, and their subpaths) in TypeScript inline
+`import(...)` and `typeof import(...)` type expressions (`TSImportType`).
+Enabled in `/effect` only (not `/base`).
+
+Bad:
+
+```ts
+type Platform = typeof import("@effect/platform");
+type SqlClient = import("@effect/sql/SqlClient").SqlClient;
+```
+
+Good:
+
+```ts
+type Http = typeof import("effect/http");
+type PgDriver = typeof import("@effect/sql-pg");
+```
+
+This rule reuses the same restricted package definitions as the `/effect`
+preset's `eslint/no-restricted-imports` rule and inspects `TSImportType` nodes
+only, closing the inline type-import gap without duplicating diagnostics on
+static imports, re-exports, or dynamic `import(...)` expressions. Consolidated
+`effect/*` modules and separate v4 packages such as `@effect/platform-node` and
+`@effect/sql-pg` remain allowed.
 
 ### nopeus/no-module-level-mutable-state
 

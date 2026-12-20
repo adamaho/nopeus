@@ -222,3 +222,93 @@ test("the no-comments rule enforces CLI behavior and exposes Oxlint disable-dire
     workspace.cleanup();
   }
 }, 120_000);
+
+test("the base preset rejects parent TSImportType without duplicating builtin parent import diagnostics", () => {
+  const workspace = testWorkspace();
+  try {
+    const builtinsConfig = fileURLToPath(import.meta.resolve("@adamaho/nopeus-oxlint-config"));
+    const combinedConfig = workspace.write(
+      "combined.config.ts",
+      `import builtins from ${JSON.stringify(builtinsConfig)};
+import base from ${JSON.stringify(join(packageRoot, "src/base.ts"))};
+
+export default {
+  extends: [
+    builtins,
+    {
+      ...base,
+      jsPlugins: [{ name: "nopeus", specifier: ${JSON.stringify(join(packageRoot, "src/index.ts"))} }],
+    },
+  ],
+};
+`,
+    );
+    workspace.write(
+      "packages/policy/package.json",
+      JSON.stringify({
+        name: "@fixture/policy",
+        type: "module",
+        imports: { "#src/*": "./src/*" },
+      }),
+    );
+    workspace.write("packages/policy/src/shared.ts", "export const value = 1;\n");
+    workspace.write("packages/policy/src/nested/local.ts", "export const local = 1;\n");
+
+    const run = (config: string, code: string) => {
+      const filename = workspace.write("packages/policy/src/nested/feature.ts", code);
+      const result = spawnSync(
+        process.execPath,
+        [oxlint, "--config", config, "--format", "json", "--threads", "1", filename],
+        { cwd: workspace.root, encoding: "utf8", timeout: 60_000 },
+      );
+      expect(result.error).toBeUndefined();
+      return {
+        status: result.status,
+        diagnostics: JSON.parse(result.stdout).diagnostics as {
+          code: string;
+          severity: string;
+        }[],
+      };
+    };
+
+    const standalone = run(builtinsConfig, 'export type Shared = typeof import("../shared.ts");\n');
+    expect(standalone.status).toBe(0);
+    expect(standalone.diagnostics).toEqual([]);
+
+    for (const code of [
+      'export type Shared = typeof import("../shared.ts");\n',
+      'export type Value = import("../shared.ts").value;\n',
+      'export type Deep = import("./sub/../../shared.ts").value;\n',
+    ]) {
+      const rejected = run(combinedConfig, code);
+      expect(rejected.status, code).toBe(1);
+      expect(rejected.diagnostics, code).toEqual([
+        expect.objectContaining({
+          code: "nopeus(no-relative-parent-import-types)",
+          severity: "error",
+        }),
+      ]);
+    }
+
+    const staticParent = run(
+      combinedConfig,
+      'import { value } from "../shared.ts";\n\nexport { value };\n',
+    );
+    expect(staticParent.status).toBe(1);
+    expect(staticParent.diagnostics).toEqual([
+      expect.objectContaining({
+        code: "import(no-relative-parent-imports)",
+        severity: "error",
+      }),
+    ]);
+
+    const allowed = run(
+      combinedConfig,
+      'export type Alias = typeof import("#src/shared.ts");\nexport type Local = typeof import("./local.ts");\nexport type EffectV3AllowedInBase = typeof import("@effect/platform");\n',
+    );
+    expect(allowed.status).toBe(0);
+    expect(allowed.diagnostics).toEqual([]);
+  } finally {
+    workspace.cleanup();
+  }
+}, 120_000);

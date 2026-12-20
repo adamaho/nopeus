@@ -27,6 +27,13 @@ Use package-local Node import aliases for imports that would climb to a parent
 directory. `import/no-relative-parent-imports` rejects `../` and `../../` imports
 in source and tests. Same-directory `./` imports remain allowed.
 
+Because this package enables only built-in Oxlint rules, standalone use inherits
+Oxlint's `import/no-relative-parent-imports` limitation: TypeScript inline
+`import(...)` and `typeof import(...)` type expressions (`TSImportType`) are not
+checked. Pair this config with `@adamaho/nopeus-oxlint-plugin/base` or `/effect`
+(which enables `nopeus/no-relative-parent-import-types`) to reject parent-directory
+inline type imports as well.
+
 Define aliases in each package's `package.json`, preserving file extensions:
 
 ```json

@@ -10,6 +10,7 @@ export default defineConfig({
   rules: {
     "nopeus/no-comments": "error",
     "nopeus/no-export-assignment": "error",
+    "nopeus/no-relative-parent-import-types": "error",
     "nopeus/no-cross-package-internals": "error",
     "nopeus/no-test-imports": "error",
     "nopeus/require-test-location": "error",

@@ -1,6 +1,7 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 
 import { noEffectRunnersInLibraryRule } from "./effect/rules/no-effect-runners-in-library.ts";
+import { noEffectV3ImportTypesRule } from "./effect/rules/no-effect-v3-import-types.ts";
 import { noFallibleEffectPromiseRule } from "./effect/rules/no-fallible-effect-promise.ts";
 import { noInlineLiveLayerRule } from "./effect/rules/no-inline-live-layer.ts";
 import { noModuleLevelMutableStateRule } from "./effect/rules/no-module-level-mutable-state.ts";
@@ -24,6 +25,7 @@ import { noModuleMockingRule } from "./rules/no-module-mocking.ts";
 import { noObjectParametersRule } from "./rules/no-object-parameters.ts";
 import { noReflectApplyRule } from "./rules/no-reflect-apply.ts";
 import { noReflectGetRule } from "./rules/no-reflect-get.ts";
+import { noRelativeParentImportTypesRule } from "./rules/no-relative-parent-import-types.ts";
 import { noRuntimeTypeofRule } from "./rules/no-runtime-typeof.ts";
 import { noTestImportsRule } from "./rules/no-test-imports.ts";
 import { noTypeAssertionsRule } from "./rules/no-type-assertions.ts";
@@ -40,6 +42,7 @@ const nopeusPlugin = eslintCompatPlugin({
     "no-test-imports": noTestImportsRule,
     "require-test-location": requireTestLocationRule,
     "no-effect-runners-in-library": noEffectRunnersInLibraryRule,
+    "no-effect-v3-import-types": noEffectV3ImportTypesRule,
     "no-fallible-effect-promise": noFallibleEffectPromiseRule,
     "no-try-catch": noTryCatchRule,
     "no-inline-live-layer": noInlineLiveLayerRule,
@@ -54,6 +57,7 @@ const nopeusPlugin = eslintCompatPlugin({
     "no-object-parameters": noObjectParametersRule,
     "no-reflect-apply": noReflectApplyRule,
     "no-reflect-get": noReflectGetRule,
+    "no-relative-parent-import-types": noRelativeParentImportTypesRule,
     "no-runtime-typeof": noRuntimeTypeofRule,
     "no-type-assertions": noTypeAssertionsRule,
     "no-unsafe-dictionary-type": noUnsafeDictionaryTypeRule,

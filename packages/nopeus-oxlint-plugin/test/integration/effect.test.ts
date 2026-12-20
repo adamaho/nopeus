@@ -44,6 +44,9 @@ export const request = (url: string) => Effect.tryPromise({
 export const codes: ReadonlyMap<string, number> = new Map([["ok", 200]]);
 const parsed = Effect.try({ try: () => JSON.parse("{}"), catch: cause => new ReadFailed({ cause }) });
 try { JSON.stringify(codes); } finally { JSON.stringify(codes); }
+export type HttpModule = typeof import("effect/http");
+export type NodePlatformModule = typeof import("@effect/platform-node");
+export type LocalModule = typeof import("./valid.test.ts");
 it.effect("decodes a user", () => Effect.gen(function* () {
   const user = yield* Schema.decodeUnknownEffect(User)({ id: "1" });
   expect(user.id).toBe("1");
@@ -73,6 +76,12 @@ const invalid = [
   [
     "require-fetch-abort-signal",
     'import { Effect } from "effect"; export const run = Effect.tryPromise({ try: () => fetch("https://example.com"), catch: cause => cause });',
+  ],
+  ["no-relative-parent-import-types", 'export type Shared = typeof import("../shared.ts");'],
+  ["no-effect-v3-import-types", 'export type Platform = typeof import("@effect/platform");'],
+  [
+    "no-effect-v3-import-types",
+    'export type SqlClient = import("@effect/sql/SqlClient").SqlClient;',
   ],
 ] as const;
 
@@ -137,6 +146,27 @@ test("the syntax policy accepts v4 code and rejects policy violations", () => {
         ]),
       );
     }
+
+    writeFileSync(join(directory, "test/static-v3.test.ts"), 'import "@effect/platform";\n');
+    const staticV3 = run(["test/static-v3.test.ts"]);
+    expect(staticV3.error).toBeUndefined();
+    expect(staticV3.status, staticV3.stdout + staticV3.stderr).toBe(1);
+    const staticV3Codes = JSON.parse(staticV3.stdout).diagnostics.map(
+      (diagnostic: { code: string }) => diagnostic.code,
+    );
+    expect(staticV3Codes).toEqual(["eslint(no-restricted-imports)"]);
+
+    writeFileSync(
+      join(directory, "test/inline-v3.test.ts"),
+      'export type Platform = typeof import("@effect/platform");\n',
+    );
+    const inlineV3 = run(["test/inline-v3.test.ts"]);
+    expect(inlineV3.error).toBeUndefined();
+    expect(inlineV3.status, inlineV3.stdout + inlineV3.stderr).toBe(1);
+    const inlineV3Codes = JSON.parse(inlineV3.stdout).diagnostics.map(
+      (diagnostic: { code: string }) => diagnostic.code,
+    );
+    expect(inlineV3Codes).toEqual(["nopeus(no-effect-v3-import-types)"]);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

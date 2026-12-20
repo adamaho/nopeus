@@ -1,6 +1,7 @@
 import { defineConfig } from "oxlint";
 
 import base from "./base.ts";
+import { effectV3RestrictedImportsOption } from "./effect/restricted-v3-imports.ts";
 
 export interface NopeusEffectOptions {
   readonly packageName: string;
@@ -21,38 +22,8 @@ export default function effect({ packageName, runtimeEntryPoints = [] }: NopeusE
     ...base,
     rules: {
       ...base.rules,
-      "eslint/no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            {
-              name: "@effect/platform",
-              message:
-                "Use Effect v4 consolidated modules from `effect` (for example `effect/unstable/httpapi` or `effect/unstable/http`).",
-            },
-            {
-              name: "@effect/sql",
-              message:
-                "Use `effect/unstable/sql` and driver-specific `@effect/sql-*` packages in Effect v4.",
-            },
-            {
-              name: "@effect/rpc",
-              message: "Use `effect/unstable/rpc` in Effect v4.",
-            },
-            {
-              name: "@effect/cluster",
-              message: "Use `effect/unstable/cluster` in Effect v4.",
-            },
-          ],
-          patterns: [
-            {
-              group: ["@effect/platform/*", "@effect/sql/*", "@effect/rpc/*", "@effect/cluster/*"],
-              message:
-                "Do not import v3 split Effect packages. Use consolidated `effect` module imports in v4.",
-            },
-          ],
-        },
-      ],
+      "eslint/no-restricted-imports": ["error", effectV3RestrictedImportsOption],
+      "nopeus/no-effect-v3-import-types": "error",
       "nopeus/no-module-level-mutable-state": "error",
       "nopeus/require-fetch-abort-signal": "error",
       "nopeus/no-effect-runners-in-library": ["error", { allowFiles: [...runtimeEntryPoints] }],

@@ -13,6 +13,7 @@ const canonicalRules = [
   "nopeus/no-module-level-mutable-state",
   "nopeus/require-fetch-abort-signal",
   "nopeus/no-effect-runners-in-library",
+  "nopeus/no-effect-v3-import-types",
   "nopeus/no-fallible-effect-promise",
   "nopeus/no-try-catch",
   "nopeus/no-inline-live-layer",
@@ -26,6 +27,7 @@ const canonicalRules = [
   "nopeus/no-object-parameters",
   "nopeus/no-reflect-apply",
   "nopeus/no-reflect-get",
+  "nopeus/no-relative-parent-import-types",
   "nopeus/no-runtime-typeof",
   "nopeus/no-type-assertions",
   "nopeus/no-unknown-returns",
@@ -68,8 +70,10 @@ test("configures the namespace rule from the package name", () => {
 
 test("keeps Effect-only rules out of the general TypeScript preset", () => {
   expect(base.rules).toHaveProperty("nopeus/no-comments", "error");
+  expect(base.rules).toHaveProperty("nopeus/no-relative-parent-import-types", "error");
   expect(base.rules).not.toHaveProperty("nopeus/require-public-jsdoc");
   expect(base.rules).not.toHaveProperty("nopeus/no-try-catch");
+  expect(base.rules).not.toHaveProperty("nopeus/no-effect-v3-import-types");
   expect(base.rules).not.toHaveProperty("nopeus/require-effect-construction-spacing");
 });
 

@@ -14,6 +14,7 @@ export default defineConfig({
     "nopeus/no-object-parameters": "error",
     "nopeus/no-reflect-apply": "error",
     "nopeus/no-reflect-get": "error",
+    "nopeus/no-relative-parent-import-types": "error",
     "nopeus/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
     "nopeus/no-type-assertions": "error",
     "nopeus/no-unknown-returns": "error",
