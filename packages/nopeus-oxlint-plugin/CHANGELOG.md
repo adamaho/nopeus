@@ -1,5 +1,12 @@
 # @adamaho/nopeus-oxlint-plugin
 
+## 0.15.0
+
+### Minor Changes
+
+- ba28dcf: Reject relative imports, including same-directory paths, in `/base` and `/effect`. Use `package.json` imports such as `#src/*` and `#test/*` or public package exports.
+- 5f2fc62: Add the opt-in `nopeus/workspace-boundaries` rule to restrict imports between workspace directories.
+
 ## 0.14.0
 
 ### Minor Changes
