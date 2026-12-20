@@ -1,6 +1,11 @@
 import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
 
-import { isModuleCall, moduleBindings, pipeStages, unwrapExpression } from "./effect-call.ts";
+import {
+  isModuleCall,
+  moduleBindings,
+  pipeStages,
+  unwrapExpression,
+} from "#src/effect/rules/effect-call.ts";
 
 const liveConstructors = [
   "effect",

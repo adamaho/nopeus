@@ -2,7 +2,7 @@ import { dirname, isAbsolute, resolve } from "node:path";
 
 import { ResolverFactory } from "oxc-resolver";
 
-import { physicalPath } from "./package-layout.ts";
+import { physicalPath } from "#src/shared/package-layout.ts";
 
 export function importResolution(conditionNames = ["types", "import", "node", "default"]) {
   const options = {

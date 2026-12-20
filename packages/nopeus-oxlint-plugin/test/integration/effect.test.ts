@@ -46,7 +46,7 @@ const parsed = Effect.try({ try: () => JSON.parse("{}"), catch: cause => new Rea
 try { JSON.stringify(codes); } finally { JSON.stringify(codes); }
 export type HttpModule = typeof import("effect/http");
 export type NodePlatformModule = typeof import("@effect/platform-node");
-export type LocalModule = typeof import("./valid.test.ts");
+export type LocalModule = typeof import("#test/valid.test.ts");
 it.effect("decodes a user", () => Effect.gen(function* () {
   const user = yield* Schema.decodeUnknownEffect(User)({ id: "1" });
   expect(user.id).toBe("1");
@@ -78,7 +78,7 @@ const invalid = [
     "require-fetch-abort-signal",
     'import { Effect } from "effect"; export const run = Effect.tryPromise({ try: () => fetch("https://example.com"), catch: cause => cause });',
   ],
-  ["no-relative-parent-import-types", 'export type Shared = typeof import("../shared.ts");'],
+  ["no-relative-imports", 'export type Shared = typeof import("./shared.ts");'],
   ["no-effect-v3-import-types", 'export type Platform = typeof import("@effect/platform");'],
   [
     "no-effect-v3-import-types",

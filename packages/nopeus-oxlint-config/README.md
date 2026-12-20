@@ -31,8 +31,8 @@ Because this package enables only built-in Oxlint rules, standalone use inherits
 Oxlint's `import/no-relative-parent-imports` limitation: TypeScript inline
 `import(...)` and `typeof import(...)` type expressions (`TSImportType`) are not
 checked. Pair this config with `@adamaho/nopeus-oxlint-plugin/base` or `/effect`
-(which enables `nopeus/no-relative-parent-import-types`) to reject parent-directory
-inline type imports as well.
+to reject all relative imports, including same-directory paths and inline
+type imports, through `nopeus/no-relative-imports`.
 
 Define aliases in each package's `package.json`, preserving file extensions:
 

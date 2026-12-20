@@ -279,12 +279,13 @@ export default {
       'export type Shared = typeof import("../shared.ts");\n',
       'export type Value = import("../shared.ts").value;\n',
       'export type Deep = import("./sub/../../shared.ts").value;\n',
+      'import "./local.ts";\n',
     ]) {
       const rejected = run(combinedConfig, code);
       expect(rejected.status, code).toBe(1);
       expect(rejected.diagnostics, code).toEqual([
         expect.objectContaining({
-          code: "nopeus(no-relative-parent-import-types)",
+          code: "nopeus(no-relative-imports)",
           severity: "error",
         }),
       ]);
@@ -297,14 +298,14 @@ export default {
     expect(staticParent.status).toBe(1);
     expect(staticParent.diagnostics).toEqual([
       expect.objectContaining({
-        code: "import(no-relative-parent-imports)",
+        code: "nopeus(no-relative-imports)",
         severity: "error",
       }),
     ]);
 
     const allowed = run(
       combinedConfig,
-      'export type Alias = typeof import("#src/shared.ts");\nexport type Local = typeof import("./local.ts");\nexport type EffectV3AllowedInBase = typeof import("@effect/platform");\n',
+      'export type Alias = typeof import("#src/shared.ts");\nexport type Local = typeof import("#src/nested/local.ts");\nexport type EffectV3AllowedInBase = typeof import("@effect/platform");\n',
     );
     expect(allowed.status).toBe(0);
     expect(allowed.diagnostics).toEqual([]);

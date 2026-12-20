@@ -1,6 +1,6 @@
 import { defineRule, type ESTree } from "@oxlint/plugins";
 
-import { isModuleCall, moduleBindings } from "./effect-call.ts";
+import { isModuleCall, moduleBindings } from "#src/effect/rules/effect-call.ts";
 
 function staticString(
   argument: ESTree.CallExpression["arguments"][number] | undefined,

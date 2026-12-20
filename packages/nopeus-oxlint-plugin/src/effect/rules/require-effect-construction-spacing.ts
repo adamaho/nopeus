@@ -1,6 +1,6 @@
 import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
 
-import { isModuleCall, moduleBindings } from "./effect-call.ts";
+import { isModuleCall, moduleBindings } from "#src/effect/rules/effect-call.ts";
 
 const layer = moduleBindings("effect/Layer", "Layer");
 const context = moduleBindings("effect/Context", "Context");

@@ -1,6 +1,6 @@
 import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
 
-import { isGlobalIdentifier } from "./effect-call.ts";
+import { isGlobalIdentifier } from "#src/effect/rules/effect-call.ts";
 
 const collections = new Set(["Map", "Set", "WeakMap", "WeakSet"]);
 

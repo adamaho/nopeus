@@ -1,6 +1,6 @@
 import { defineRule } from "@oxlint/plugins";
 
-import { isModuleCall, moduleBindings } from "./effect-call.ts";
+import { isModuleCall, moduleBindings } from "#src/effect/rules/effect-call.ts";
 
 export const noUnscopedForkRule = defineRule({
   meta: {

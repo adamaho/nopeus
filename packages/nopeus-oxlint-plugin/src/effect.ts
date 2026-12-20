@@ -1,7 +1,7 @@
 import { defineConfig } from "oxlint";
 
-import base from "./base.ts";
-import { effectV3RestrictedImportsOption } from "./effect/restricted-v3-imports.ts";
+import base from "#src/base.ts";
+import { effectV3RestrictedImportsOption } from "#src/effect/restricted-v3-imports.ts";
 
 export interface NopeusEffectOptions {
   readonly packageName: string;

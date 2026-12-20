@@ -5,7 +5,7 @@ import {
   isModuleCall,
   moduleBindings,
   unwrapExpression,
-} from "./effect-call.ts";
+} from "#src/effect/rules/effect-call.ts";
 
 type Callback = ESTree.ArrowFunctionExpression | ESTree.Function;
 type ObjectProperty = Extract<ESTree.ObjectExpression["properties"][number], { type: "Property" }>;
