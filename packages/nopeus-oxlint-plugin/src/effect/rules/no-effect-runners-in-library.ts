@@ -1,8 +1,12 @@
 import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
 
+import {
+  isModuleReference,
+  moduleBindings,
+  pipeStages,
+  unwrapExpression,
+} from "#src/effect/rules/effect-call.ts";
 import { isEntryFile } from "#src/shared/package-layout.ts";
-
-import { isModuleReference, moduleBindings, pipeStages, unwrapExpression } from "./effect-call.ts";
 
 const effect = moduleBindings("effect/Effect", "Effect");
 const nodeRuntime = moduleBindings(

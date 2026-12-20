@@ -120,11 +120,28 @@ config supplies `typescript/no-require-imports` and `import/no-commonjs` for
 CommonJS imports and JavaScript exports. The policy requires ESM source, not
 ESM-only dependencies.
 
+### nopeus/no-relative-imports
+
+Both `/base` and `/effect` reject `./` and `../` imports in every linted file,
+including tests. Define `#src/*` and `#test/*` in each package's `package.json`
+`imports` field. Use public exports across packages.
+
+```ts
+import { load } from "#src/users.ts";
+import { fixture } from "#test/fixtures.ts";
+export { User } from "@example/api/users";
+```
+
+The rule checks static imports, re-exports, inline types, dynamic imports and
+unshadowed `require` calls. It recognizes a relative template prefix such as
+``import(`./${name}`)`` but does not evaluate variables. The presets turn
+off `import/no-relative-parent-imports` to avoid duplicate reports.
+
 ### nopeus/no-relative-parent-import-types
 
 Rejects relative parent-directory paths (`..`, `../...`, `./../...`, or normalized
 parent traversals) in TypeScript inline `import(...)` and `typeof import(...)`
-type expressions (`TSImportType`). Enabled in `/base` and inherited by `/effect`.
+type expressions (`TSImportType`). Available separately for parent-only policies.
 
 Bad:
 

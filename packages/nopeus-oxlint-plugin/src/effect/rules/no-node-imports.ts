@@ -2,10 +2,9 @@ import { isBuiltin } from "node:module";
 
 import { defineRule } from "@oxlint/plugins";
 
+import { platformReplacement } from "#src/effect/rules/prefer-effect-platform-services.ts";
 import { importSources } from "#src/shared/import-sources.ts";
 import { isTestFile } from "#src/shared/package-layout.ts";
-
-import { platformReplacement } from "./prefer-effect-platform-services.ts";
 
 export const noNodeImportsRule = defineRule({
   meta: {

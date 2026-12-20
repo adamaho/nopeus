@@ -13,12 +13,13 @@ function isUnshadowedRequire(sourceCode: SourceCode, node: ESTree.IdentifierRefe
 export function importSources(
   sourceCode: () => SourceCode,
   check: (node: ESTree.Node, specifier: string) => void,
-  { templates = false } = {},
+  { templates = false }: { templates?: boolean | "prefix" } = {},
 ) {
   function checkLiteral(node: ESTree.Node) {
     if (node.type === "Literal" && typeof node.value === "string") {
       check(node, node.value);
-    } else if (templates && node.type === "TemplateLiteral" && node.expressions.length === 0) {
+    } else if (templates && node.type === "TemplateLiteral") {
+      if (templates !== "prefix" && node.expressions.length > 0) return;
       const value = node.quasis[0]?.value.cooked;
       if (typeof value === "string") check(node, value);
     }

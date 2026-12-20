@@ -1,6 +1,6 @@
 import { defineRule, type ESTree, type Variable } from "@oxlint/plugins";
 
-import { isModuleCall, isModuleType, moduleBindings } from "./effect-call.ts";
+import { isModuleCall, isModuleType, moduleBindings } from "#src/effect/rules/effect-call.ts";
 
 type Kind = "layer" | "make";
 type Factory = ESTree.Function | ESTree.ArrowFunctionExpression;

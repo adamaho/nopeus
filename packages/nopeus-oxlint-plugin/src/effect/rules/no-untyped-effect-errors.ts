@@ -1,6 +1,6 @@
 import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
 
-import { isGlobalIdentifier, isModuleCall, moduleBindings } from "./effect-call.ts";
+import { isGlobalIdentifier, isModuleCall, moduleBindings } from "#src/effect/rules/effect-call.ts";
 
 const builtInErrors = new Set([
   "AggregateError",

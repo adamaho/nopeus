@@ -59,7 +59,7 @@ test("published base presets install and lint without Effect packages", () => {
     writeFileSync(join(directory, "local.ts"), "export const value = 1;\n");
     writeFileSync(
       join(directory, "valid.ts"),
-      'import { Schema } from "@effect/platform";\nimport "#local";\nimport "./local.ts";\n\nexport type Platform = typeof import("@effect/platform");\nexport const cache = new Map();\nexport const First = Schema.Struct({ id: Schema.String });\nexport const Second = Schema.Struct({ id: Schema.Number });\n',
+      'import { Schema } from "@effect/platform";\nimport "#local";\n\nexport type Platform = typeof import("@effect/platform");\nexport const cache = new Map();\nexport const First = Schema.Struct({ id: Schema.String });\nexport const Second = Schema.Struct({ id: Schema.Number });\n',
     );
     run(directory, "pnpm", ["exec", "oxlint", "--config", "oxlint.config.ts", "valid.ts"]);
 
@@ -87,12 +87,8 @@ test("published base presets install and lint without Effect packages", () => {
     expect(codes).toContain("nopeus(no-type-assertions)");
     expect(codes).toContain("typescript(no-require-imports)");
     expect(codes).toContain("import(no-commonjs)");
-    expect(codes.filter((code: string) => code === "import(no-relative-parent-imports)")).toEqual([
-      "import(no-relative-parent-imports)",
-    ]);
-    expect(
-      codes.filter((code: string) => code === "nopeus(no-relative-parent-import-types)"),
-    ).toEqual(["nopeus(no-relative-parent-import-types)"]);
+    expect(codes).not.toContain("import(no-relative-parent-imports)");
+    expect(codes.filter((code: string) => code === "nopeus(no-relative-imports)")).toHaveLength(2);
     expect(codes).toContain("nopeus(no-export-assignment)");
 
     writeFileSync(join(directory, "Misplaced.test.ts"), "export {};\n");
