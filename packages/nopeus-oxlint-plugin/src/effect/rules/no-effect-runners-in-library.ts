@@ -4,7 +4,7 @@ import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
 
 import { physicalPath, repositoryRoot } from "#src/shared/package-layout.ts";
 
-import { isModuleCall, moduleBindings, pipeStages, unwrapExpression } from "./effect-call.ts";
+import { isModuleReference, moduleBindings, pipeStages, unwrapExpression } from "./effect-call.ts";
 
 const runners = [
   "runCallback",
@@ -40,7 +40,7 @@ function isRunner(
   expression: ESTree.Expression,
   effect: ReturnType<typeof moduleBindings>,
 ): boolean {
-  return runners.some((name) => isModuleCall(sourceCode, expression, effect, name));
+  return runners.some((name) => isModuleReference(sourceCode, expression, effect, name));
 }
 
 export const noEffectRunnersInLibraryRule = defineRule({

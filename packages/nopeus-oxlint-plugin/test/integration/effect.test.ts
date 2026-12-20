@@ -167,6 +167,29 @@ test("the syntax policy accepts v4 code and rejects policy violations", () => {
       (diagnostic: { code: string }) => diagnostic.code,
     );
     expect(inlineV3Codes).toEqual(["nopeus(no-effect-v3-import-types)"]);
+
+    writeFileSync(
+      join(directory, "test/pipe-runners.test.ts"),
+      [
+        'import { Effect, pipe } from "effect";',
+        "const program = Effect.succeed(1);",
+        "void program.pipe(Effect.runPromise<number, never>);",
+        "void pipe(program, Effect.runPromise<number, never>);",
+        'void program.pipe(Effect["runPromise"]);',
+        "",
+      ].join("\n"),
+    );
+    const pipeRunners = run(["test/pipe-runners.test.ts"]);
+    expect(pipeRunners.error).toBeUndefined();
+    expect(pipeRunners.status, pipeRunners.stdout + pipeRunners.stderr).toBe(1);
+    const pipeRunnerCodes = JSON.parse(pipeRunners.stdout).diagnostics.map(
+      (diagnostic: { code: string }) => diagnostic.code,
+    );
+    expect(pipeRunnerCodes).toEqual([
+      "nopeus(no-effect-runners-in-library)",
+      "nopeus(no-effect-runners-in-library)",
+      "nopeus(no-effect-runners-in-library)",
+    ]);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
