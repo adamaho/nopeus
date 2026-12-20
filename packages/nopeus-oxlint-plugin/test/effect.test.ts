@@ -104,12 +104,17 @@ test("rejects a package name without a project segment", () => {
   );
 });
 
-test("the Effect preset leaves narrower rules opt-in", () => {
+test("the Effect preset leaves optional rules disabled", () => {
   const config = effect({ packageName: "nopeus" });
   const enabled = Object.keys(config.rules)
     .filter((name) => name.startsWith("nopeus/"))
     .map((name) => name.slice("nopeus/".length));
   expect(Object.keys(plugin.rules).sort()).toEqual(
-    [...enabled, "prefer-effect-platform-services", "no-relative-parent-import-types"].sort(),
+    [
+      ...enabled,
+      "prefer-effect-platform-services",
+      "no-relative-parent-import-types",
+      "workspace-boundaries",
+    ].sort(),
   );
 });

@@ -36,6 +36,7 @@ import { noUnknownReturnsRule } from "#src/rules/no-unknown-returns.ts";
 import { noUnknownTypeAliasesRule } from "#src/rules/no-unknown-type-aliases.ts";
 import { noUnsafeDictionaryTypeRule } from "#src/rules/no-unsafe-dictionary-type.ts";
 import { requireTestLocationRule } from "#src/rules/require-test-location.ts";
+import { workspaceBoundariesRule } from "#src/rules/workspace-boundaries.ts";
 
 const nopeusPlugin = eslintCompatPlugin({
   meta: { name: "nopeus" },
@@ -44,6 +45,7 @@ const nopeusPlugin = eslintCompatPlugin({
     "no-cross-package-internals": noCrossPackageInternalsRule,
     "no-test-imports": noTestImportsRule,
     "require-test-location": requireTestLocationRule,
+    "workspace-boundaries": workspaceBoundariesRule,
     "no-effect-runners-in-library": noEffectRunnersInLibraryRule,
     "no-effect-v3-import-types": noEffectV3ImportTypesRule,
     "no-entry-imports": noEntryImportsRule,

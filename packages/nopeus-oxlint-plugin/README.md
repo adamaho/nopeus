@@ -204,6 +204,41 @@ import { usersLayer } from "../helpers/users-test-layer.ts";
 Keep helpers under `test/helpers/` and inputs under `test/fixtures/` when they
 need to be shared. Create those directories only when needed.
 
+### nopeus/workspace-boundaries
+
+Enable this rule alongside `/base` or `/effect` to limit which workspace
+directories each group can import from. Each key lists its allowed destinations.
+
+```ts
+import base from "@adamaho/nopeus-oxlint-plugin/base";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  extends: [base],
+  rules: {
+    "nopeus/workspace-boundaries": [
+      "error",
+      {
+        packages: ["packages"],
+        clients: ["packages", "clients"],
+        programs: ["packages", "clients"],
+        tools: ["packages", "tools"],
+      },
+    ],
+  },
+});
+```
+
+For `<root>/<group>/<workspace>/package.json`, the example prevents a library
+in `packages/` from importing even a public export of a program. Programs can
+import clients and packages but not other programs. Imports within the same
+workspace are always allowed by this rule. Tests follow the same policy.
+
+The rule uses the resolved package location, including symlinks and TypeScript
+aliases. For unresolved package imports it checks local manifest names, so
+new workspaces need no install to be recognized. Only directories named in
+the policy participate. External dependencies and computed paths are ignored.
+
 ### nopeus/no-cross-package-internals
 
 Cross-package imports must use the destination package's own name and public
