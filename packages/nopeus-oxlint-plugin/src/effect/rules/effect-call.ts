@@ -5,7 +5,6 @@ export interface ModuleBindings {
   readonly moduleName: string;
 }
 
-/** Describe the barrel and direct module imports for one Effect module. */
 export function moduleBindings(moduleName: string, barrelName: string): ModuleBindings {
   return { barrelName, moduleName };
 }
@@ -29,7 +28,6 @@ function resolveVariable(
   return null;
 }
 
-/** Test whether an identifier resolves to one global binding. */
 export function isGlobalIdentifier(
   sourceCode: SourceCode,
   identifier: ESTree.IdentifierReference,
@@ -107,7 +105,6 @@ function isBarrelModule(
   );
 }
 
-/** Test whether a type name resolves to an imported Effect module type. */
 export function isModuleType(
   sourceCode: SourceCode,
   typeName: ESTree.TSTypeName,
@@ -125,7 +122,6 @@ export function isModuleType(
   );
 }
 
-/** Test whether a callee resolves to an imported Effect module function. */
 export function isModuleCall(
   sourceCode: SourceCode,
   callee: ESTree.CallExpression["callee"],

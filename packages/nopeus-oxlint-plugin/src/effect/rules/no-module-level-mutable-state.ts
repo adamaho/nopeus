@@ -56,7 +56,6 @@ function unwrap(node: ESTree.Expression): ESTree.Expression {
   return current;
 }
 
-/** Allocate service state during construction, allowing explicitly readonly lookup collections. */
 export const noModuleLevelMutableStateRule = defineRule({
   meta: {
     type: "problem",

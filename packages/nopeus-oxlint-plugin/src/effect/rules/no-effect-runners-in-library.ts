@@ -34,7 +34,6 @@ function isAllowed(filename: string, cwd: string, allowFiles: readonly string[])
   return allowFiles.some((path) => relativeFilename === normalizedPath(path).replace(/^\.\//u, ""));
 }
 
-/** Keep Effect runtime execution in explicitly configured entrypoints. */
 export const noEffectRunnersInLibraryRule = defineRule({
   meta: {
     type: "problem",

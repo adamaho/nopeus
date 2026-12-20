@@ -19,6 +19,7 @@ const canonicalRules = [
   "nopeus/require-effect-construction-spacing",
   "nopeus/no-unscoped-fork",
   "nopeus/no-untyped-effect-errors",
+  "nopeus/no-comments",
   "nopeus/no-conditional-empty-object-spread",
   "nopeus/no-known-value-widening",
   "nopeus/no-module-mocking",
@@ -33,7 +34,6 @@ const canonicalRules = [
   "nopeus/prefer-effect-platform-services",
   "nopeus/prefer-effect-void",
   "nopeus/require-effect-fn-name",
-  "nopeus/require-public-jsdoc",
   "nopeus/require-effect-namespace",
   "nopeus/require-service-key-prefix",
   "nopeus/require-service-constructor-names",
@@ -66,8 +66,11 @@ test("configures the namespace rule from the package name", () => {
   ]);
 });
 
-test("keeps the try/catch restriction out of the general TypeScript preset", () => {
+test("keeps Effect-only rules out of the general TypeScript preset", () => {
+  expect(base.rules).toHaveProperty("nopeus/no-comments", "error");
+  expect(base.rules).not.toHaveProperty("nopeus/require-public-jsdoc");
   expect(base.rules).not.toHaveProperty("nopeus/no-try-catch");
+  expect(base.rules).not.toHaveProperty("nopeus/require-effect-construction-spacing");
 });
 
 test("configures the runtime boundary from explicit entrypoints", () => {
@@ -107,4 +110,5 @@ test("the Effect preset enables every canonical plugin rule", () => {
     expect(config.rules).toHaveProperty("nopeus/" + name);
   }
   expect(plugin.rules).not.toHaveProperty("require-service-make-layer");
+  expect(plugin.rules).not.toHaveProperty("require-public-jsdoc");
 });

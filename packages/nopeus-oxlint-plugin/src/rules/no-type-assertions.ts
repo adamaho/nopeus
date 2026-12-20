@@ -14,7 +14,6 @@ function isNestedAssertion(node: TypeAssertion): boolean {
   return node.parent.type === "TSAsExpression" || node.parent.type === "TSTypeAssertion";
 }
 
-/** Reject non-const type assertions instead of allowing a comment-based escape hatch. */
 export const noTypeAssertionsRule = defineRule({
   meta: {
     type: "problem",

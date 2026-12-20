@@ -26,22 +26,19 @@ class ReadFailed extends Schema.TaggedError<ReadFailed>()("ReadFailed", { cause:
 interface UsersApi { readonly load: (id: string) => Effect.Effect<User, ReadFailed> }
 class Database extends Context.Service<Database, UsersApi>()("@fixture/Database") {}
 
-/** @internal */
 export class Users extends Context.Service<Users, UsersApi>()("@fixture/Users") {}
-/** @internal */
+
 export const make = Effect.gen(function* () {
   const database = yield* Database;
   const cache = new Map<string, User>();
   return Users.of({ load: id => database.load(id).pipe(Effect.tap(user => Effect.sync(() => { cache.set(id, user); }))) });
 });
-/** @internal */
+
 export const layer = Layer.effect(Users, make);
-/** @internal */
 export const request = (url: string) => Effect.tryPromise({
   try: signal => fetch(url, { signal }),
   catch: cause => new ReadFailed({ cause }),
 });
-/** @internal */
 export const codes: ReadonlyMap<string, number> = new Map([["ok", 200]]);
 const parsed = Effect.try({ try: () => JSON.parse("{}"), catch: cause => new ReadFailed({ cause }) });
 try { JSON.stringify(codes); } finally { JSON.stringify(codes); }
@@ -52,6 +49,7 @@ it.effect("decodes a user", () => Effect.gen(function* () {
 `;
 
 const invalid = [
+  ["no-comments", "/** Public doc */\nexport const value = 1;"],
   [
     "no-try-catch",
     'import { Result } from "effect"; function parseRecords(text: string) { try { return Result.succeed(JSON.parse(text)); } catch (error) { return Result.fail(error); } }',

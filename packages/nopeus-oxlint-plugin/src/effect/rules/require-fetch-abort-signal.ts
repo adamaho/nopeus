@@ -78,7 +78,6 @@ function forwardsSignal(
   callback: Callback,
 ): boolean {
   if (options?.type !== "ObjectExpression") return false;
-  // Later properties/spreads can overwrite a previously forwarded signal.
   for (let index = options.properties.length - 1; index >= 0; index--) {
     const property = options.properties[index];
     if (property === undefined || property.type === "SpreadElement") return false;
@@ -89,7 +88,6 @@ function forwardsSignal(
   return false;
 }
 
-/** Forward Effect interruption to global fetch at a direct Promise adapter boundary. */
 export const requireFetchAbortSignalRule = defineRule({
   meta: {
     type: "problem",

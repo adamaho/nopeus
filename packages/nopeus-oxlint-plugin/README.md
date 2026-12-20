@@ -35,7 +35,8 @@ pnpm exec oxlint --config oxlint.config.ts src
 ```
 
 This enables the general rules for type assertions, type widening, dictionaries,
-parameters, reflection, module mocking, conditional spreads, and public JSDoc.
+parameters, reflection, module mocking, conditional spreads, and disallowing
+source comments.
 It does not enable Effect service, runtime, state-lifetime, or v4 migration rules.
 No compiler patch or Effect-specific tsconfig is needed.
 
@@ -73,6 +74,42 @@ The root package name defines the owned Effect service namespace. Both goho and
 The package publishes compiled ESM and requires Node.js `^24.22.1 || ^26.12.1`.
 
 ## Rules
+
+### nopeus/no-comments
+
+Rejects every JavaScript and TypeScript comment in source and test files,
+including line comments (`//`), block comments (`/* ... */`), JSDoc
+(`/** ... */`), JSX comments (`{/* ... */}`), HTML-style script comments
+(`<!--` / `-->`), and inline directives (`// @ts-expect-error`,
+`/// <reference ... />`, `/* @__PURE__ */`, `// oxfmt-ignore`,
+`// oxlint-disable-next-line ...`, etc.). Enabled in `/base` and inherited by
+`/effect`. Replaces `nopeus/require-public-jsdoc`, which is removed.
+
+Hashbangs (`#!/usr/bin/env ...`) remain allowed, and comment-like text inside
+string literals, template literals, regular expressions, and JSX text nodes is
+unaffected.
+
+Bad:
+
+```ts
+/** Public summary. */
+export const load = () => 1;
+```
+
+Good:
+
+```ts
+export const load = () => 1;
+```
+
+Oxlint's engine suppresses diagnostics on spans disabled by `/* oxlint-disable */`,
+`/* oxlint-disable nopeus/no-comments */`, `// oxlint-disable-line`, and their
+`eslint-disable` equivalents before reporting, so those self-suppressing
+directives cannot be reported by the JS plugin rule itself. By contrast,
+`// oxlint-disable-next-line` and `// eslint-disable-next-line` still report
+their own directive line because they only suppress the following line. No
+autofix is offered because removing a comment requires deciding whether its
+intent belongs in clearer code, types, or documentation.
 
 ### nopeus/no-export-assignment
 
@@ -587,8 +624,9 @@ statement with a blank line. Decoder helpers can stay with their schema.
 Adjacent top-level Layer or service constructions also need a blank line.
 Within a block that returns `Service.of(...)`, multiline declarations need a
 blank line between them and before the return. Compact one-line values can stay
-together. The rule is enabled in `/base` and `/effect`, and `oxlint --fix`
-inserts missing blank lines when only whitespace separates the statements.
+together. The rule is enabled in `/effect` only (not `/base`), and
+`oxlint --fix` inserts missing blank lines when only whitespace separates the
+statements.
 
 Bad:
 

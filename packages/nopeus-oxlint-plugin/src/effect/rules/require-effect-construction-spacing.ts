@@ -116,7 +116,6 @@ function returnsService(node: ESTree.Statement): boolean {
   );
 }
 
-/** Keep substantial Effect constructions visually distinct. */
 export const requireEffectConstructionSpacingRule = defineRule({
   meta: {
     type: "layout",

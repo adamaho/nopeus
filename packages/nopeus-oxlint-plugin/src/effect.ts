@@ -3,13 +3,10 @@ import { defineConfig } from "oxlint";
 import base from "./base.ts";
 
 export interface NopeusEffectOptions {
-  /** The consuming repository's root package name. */
   readonly packageName: string;
-  /** Files that own Effect runtime execution, relative to the repository root. */
   readonly runtimeEntryPoints?: readonly string[];
 }
 
-/** Convert a root package name into its owned Effect identifier prefix. */
 export function serviceKeyPrefixFromPackageName(packageName: string): string {
   const projectName = packageName.split("/").at(-1);
   if (projectName === undefined || projectName.length === 0) {
@@ -19,7 +16,6 @@ export function serviceKeyPrefixFromPackageName(packageName: string): string {
   return "@" + projectName + "/";
 }
 
-/** Build the canonical Nopeus policy for an Effect repository. */
 export default function effect({ packageName, runtimeEntryPoints = [] }: NopeusEffectOptions) {
   return defineConfig({
     ...base,
@@ -67,6 +63,7 @@ export default function effect({ packageName, runtimeEntryPoints = [] }: NopeusE
       "nopeus/no-untyped-effect-errors": "error",
       "nopeus/prefer-effect-platform-services": "error",
       "nopeus/prefer-effect-void": "error",
+      "nopeus/require-effect-construction-spacing": "error",
       "nopeus/require-effect-fn-name": "error",
       "nopeus/require-service-key-prefix": [
         "error",

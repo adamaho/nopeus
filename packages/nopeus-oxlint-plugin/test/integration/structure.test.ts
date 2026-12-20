@@ -163,3 +163,62 @@ test("the syntax policy rejects CommonJS in source and tests", () => {
     workspace.cleanup();
   }
 }, 120_000);
+
+test("the no-comments rule enforces CLI behavior and exposes Oxlint disable-directive limits", () => {
+  const workspace = testWorkspace();
+  try {
+    const config = join(packageRoot, "oxlint.config.ts");
+    const run = (path: string, code: string) => {
+      const filename = workspace.write(path, code);
+      const result = spawnSync(
+        process.execPath,
+        [oxlint, "--config", config, "--format", "json", "--threads", "1", filename],
+        { cwd: workspace.root, encoding: "utf8", timeout: 60_000 },
+      );
+      expect(result.error).toBeUndefined();
+      return { status: result.status, diagnostics: JSON.parse(result.stdout).diagnostics };
+    };
+
+    const allowed = run(
+      "packages/a/src/clean.tsx",
+      '#!/usr/bin/env node\nexport const View = () => <div>// text /* ok */</div>;\nexport const text = "// ok /* ok */";\n',
+    );
+    expect(allowed.status).toBe(0);
+
+    for (const [path, code] of [
+      ["packages/a/src/jsx-comment.tsx", "export const View = () => <div>{/* note */}</div>;\n"],
+      ["packages/a/src/ts-directive.ts", "// @ts-expect-error\nexport const value = 1;\n"],
+      [
+        "packages/a/src/disable-other.ts",
+        "// oxlint-disable-next-line eslint/no-debugger\nexport const value = 1;\n",
+      ],
+      [
+        "packages/a/src/disable-next.ts",
+        "// oxlint-disable-next-line nopeus/no-comments\n// suppressed\nexport const value = 1;\n",
+      ],
+    ] as const) {
+      const rejected = run(path, code);
+      expect(rejected.status, path).toBe(1);
+      expect(rejected.diagnostics, path).toEqual([
+        expect.objectContaining({ code: "nopeus(no-comments)", severity: "error" }),
+      ]);
+    }
+
+    for (const [path, code] of [
+      [
+        "packages/a/src/disable-block.ts",
+        "/* oxlint-disable nopeus/no-comments */\n// hidden\nexport const value = 1;\n",
+      ],
+      [
+        "packages/a/src/disable-line.ts",
+        "export const value = 1; // oxlint-disable-line nopeus/no-comments\n",
+      ],
+    ] as const) {
+      const suppressed = run(path, code);
+      expect(suppressed.status, path).toBe(0);
+      expect(suppressed.diagnostics, path).toEqual([]);
+    }
+  } finally {
+    workspace.cleanup();
+  }
+}, 120_000);

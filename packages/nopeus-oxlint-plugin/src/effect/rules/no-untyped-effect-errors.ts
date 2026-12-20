@@ -78,7 +78,6 @@ function isUntypedError(
   );
 }
 
-/** Keep expected failures in explicit domain error types. */
 export const noUntypedEffectErrorsRule = defineRule({
   meta: {
     type: "problem",

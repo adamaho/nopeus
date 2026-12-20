@@ -15,6 +15,7 @@ import { requireEffectNamespaceRule } from "./effect/rules/require-effect-namesp
 import { requireFetchAbortSignalRule } from "./effect/rules/require-fetch-abort-signal.ts";
 import { requireServiceConstructorNamesRule } from "./effect/rules/require-service-constructor-names.ts";
 import { requireServiceKeyPrefixRule } from "./effect/rules/require-service-key-prefix.ts";
+import { noCommentsRule } from "./rules/no-comments.ts";
 import { noConditionalEmptyObjectSpreadRule } from "./rules/no-conditional-empty-object-spread.ts";
 import { noCrossPackageInternalsRule } from "./rules/no-cross-package-internals.ts";
 import { noExportAssignmentRule } from "./rules/no-export-assignment.ts";
@@ -29,10 +30,8 @@ import { noTypeAssertionsRule } from "./rules/no-type-assertions.ts";
 import { noUnknownReturnsRule } from "./rules/no-unknown-returns.ts";
 import { noUnknownTypeAliasesRule } from "./rules/no-unknown-type-aliases.ts";
 import { noUnsafeDictionaryTypeRule } from "./rules/no-unsafe-dictionary-type.ts";
-import { requirePublicJSDocRule } from "./rules/require-public-jsdoc.ts";
 import { requireTestLocationRule } from "./rules/require-test-location.ts";
 
-/** Strict Oxlint rules for preserving type evidence and explicit Effect architecture. */
 const nopeusPlugin = eslintCompatPlugin({
   meta: { name: "nopeus" },
   rules: {
@@ -48,6 +47,7 @@ const nopeusPlugin = eslintCompatPlugin({
     "require-fetch-abort-signal": requireFetchAbortSignalRule,
     "no-unscoped-fork": noUnscopedForkRule,
     "no-untyped-effect-errors": noUntypedEffectErrorsRule,
+    "no-comments": noCommentsRule,
     "no-conditional-empty-object-spread": noConditionalEmptyObjectSpreadRule,
     "no-known-value-widening": noKnownValueWideningRule,
     "no-module-mocking": noModuleMockingRule,
@@ -61,7 +61,6 @@ const nopeusPlugin = eslintCompatPlugin({
     "no-unknown-type-aliases": noUnknownTypeAliasesRule,
     "prefer-effect-platform-services": preferEffectPlatformServicesRule,
     "prefer-effect-void": preferEffectVoidRule,
-    "require-public-jsdoc": requirePublicJSDocRule,
     "require-effect-fn-name": requireEffectFnNameRule,
     "require-effect-namespace": requireEffectNamespaceRule,
     "require-effect-construction-spacing": requireEffectConstructionSpacingRule,

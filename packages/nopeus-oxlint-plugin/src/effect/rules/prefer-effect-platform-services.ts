@@ -341,7 +341,6 @@ function isHttpCreateServer(source: string, symbol: string): boolean {
   return (module === "http" || module === "https") && symbol === "createServer";
 }
 
-/** Keep platform I/O replaceable through Effect services. */
 export const preferEffectPlatformServicesRule = defineRule({
   meta: {
     type: "problem",

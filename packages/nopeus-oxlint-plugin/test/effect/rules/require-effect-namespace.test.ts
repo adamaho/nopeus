@@ -4,7 +4,6 @@ import { requireEffectNamespaceRule } from "#src/effect/rules/require-effect-nam
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 const options = [{ prefix: "@app/" }];
-// Independent catalogue exercises each API through every supported import form.
 const apis = [
   ["Effect", "fn", "(KEY)(function* () {})"],
   ...["makeSpan", "makeSpanScoped", "useSpan"].map((name) => ["Effect", name, "(KEY, () => task)"]),

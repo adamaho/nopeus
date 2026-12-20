@@ -47,7 +47,6 @@ function isInlineLayer(
   );
 }
 
-/** Keep live Layer construction at stable module composition boundaries. */
 export const noInlineLiveLayerRule = defineRule({
   meta: {
     type: "problem",
