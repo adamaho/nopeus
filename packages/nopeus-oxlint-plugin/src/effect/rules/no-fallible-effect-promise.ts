@@ -2,7 +2,6 @@ import { defineRule } from "@oxlint/plugins";
 
 import { isModuleCall, moduleBindings } from "./effect-call.ts";
 
-/** Keep rejected promises in Effect's typed error channel. */
 export const noFallibleEffectPromiseRule = defineRule({
   meta: {
     type: "problem",

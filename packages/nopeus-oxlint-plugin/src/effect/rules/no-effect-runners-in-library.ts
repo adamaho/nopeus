@@ -1,6 +1,10 @@
-import { defineRule } from "@oxlint/plugins";
+import { isAbsolute, resolve } from "node:path";
 
-import { isModuleCall, moduleBindings } from "./effect-call.ts";
+import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
+
+import { physicalPath, repositoryRoot } from "#src/shared/package-layout.ts";
+
+import { isModuleReference, moduleBindings, pipeStages, unwrapExpression } from "./effect-call.ts";
 
 const runners = [
   "runCallback",
@@ -17,24 +21,28 @@ const runners = [
   "runSyncWith",
 ] as const;
 
-function normalizedPath(path: string): string {
-  return path.replaceAll("\\", "/");
-}
-
-function repositoryRelativePath(filename: string, cwd: string): string {
-  const normalizedFilename = normalizedPath(filename);
-  const normalizedCwd = normalizedPath(cwd).replace(/\/$/u, "");
-  return normalizedFilename.startsWith(normalizedCwd + "/")
-    ? normalizedFilename.slice(normalizedCwd.length + 1)
-    : normalizedFilename;
+function resolvePath(path: string, base: string): string {
+  const normalized = path.replaceAll("\\", "/");
+  const absolute = isAbsolute(normalized) ? normalized : resolve(base, normalized);
+  return physicalPath(absolute);
 }
 
 function isAllowed(filename: string, cwd: string, allowFiles: readonly string[]): boolean {
-  const relativeFilename = repositoryRelativePath(filename, cwd);
-  return allowFiles.some((path) => relativeFilename === normalizedPath(path).replace(/^\.\//u, ""));
+  if (allowFiles.length === 0) return false;
+  const resolvedCwd = physicalPath(cwd);
+  const resolvedFilename = resolvePath(filename, resolvedCwd);
+  const root = repositoryRoot(resolvedFilename, resolvedCwd);
+  return allowFiles.some((path) => resolvedFilename === resolvePath(path, root));
 }
 
-/** Keep Effect runtime execution in explicitly configured entrypoints. */
+function isRunner(
+  sourceCode: SourceCode,
+  expression: ESTree.Expression,
+  effect: ReturnType<typeof moduleBindings>,
+): boolean {
+  return runners.some((name) => isModuleReference(sourceCode, expression, effect, name));
+}
+
 export const noEffectRunnersInLibraryRule = defineRule({
   meta: {
     type: "problem",
@@ -57,19 +65,39 @@ export const noEffectRunnersInLibraryRule = defineRule({
   },
   createOnce(context) {
     const effect = moduleBindings("effect/Effect", "Effect");
+    let allowed: boolean | null = null;
+    const isCurrentFileAllowed = () => {
+      if (allowed !== null) return allowed;
+      const option = context.options?.[0];
+      const allowFiles =
+        typeof option === "object" &&
+        option !== null &&
+        !Array.isArray(option) &&
+        Array.isArray(option.allowFiles)
+          ? option.allowFiles.filter((value): value is string => typeof value === "string")
+          : [];
+      allowed = isAllowed(context.filename, context.cwd, allowFiles);
+      return allowed;
+    };
     return {
+      Program() {
+        allowed = null;
+      },
       CallExpression(node) {
-        const option = context.options?.[0];
-        const allowFiles =
-          typeof option === "object" &&
-          option !== null &&
-          !Array.isArray(option) &&
-          Array.isArray(option.allowFiles)
-            ? option.allowFiles.filter((value): value is string => typeof value === "string")
-            : [];
-        if (isAllowed(context.filename, context.cwd, allowFiles)) return;
-        if (runners.some((name) => isModuleCall(context.sourceCode, node.callee, effect, name))) {
-          context.report({ node: node.callee, messageId: "libraryRunner" });
+        if (allowed === true) return;
+        const callee = node.callee.type === "Super" ? null : unwrapExpression(node.callee);
+        if (callee !== null && isRunner(context.sourceCode, callee, effect)) {
+          if (!isCurrentFileAllowed()) {
+            context.report({ node: node.callee, messageId: "libraryRunner" });
+          }
+          return;
+        }
+        for (const stage of pipeStages(context.sourceCode, node)) {
+          if (stage.type === "SpreadElement") continue;
+          if (isRunner(context.sourceCode, unwrapExpression(stage), effect)) {
+            if (isCurrentFileAllowed()) return;
+            context.report({ node: stage, messageId: "libraryRunner" });
+          }
         }
       },
     };

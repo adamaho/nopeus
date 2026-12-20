@@ -52,7 +52,6 @@ function nameMatchesOwner(name: string, owner: string): boolean {
   return name === owner || name.endsWith("." + owner) || name.endsWith("/" + owner);
 }
 
-/** Require traced Effect functions to carry a stable operation name. */
 export const requireEffectFnNameRule = defineRule({
   meta: {
     type: "problem",

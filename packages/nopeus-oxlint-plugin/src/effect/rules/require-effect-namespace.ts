@@ -21,7 +21,6 @@ function staticString(
   return null;
 }
 
-// Only APIs that name spans belong here. Data tags and metric names have separate contracts.
 const directNames = [
   ["Effect", "fn"],
   ["Effect", "makeSpan"],
@@ -39,7 +38,6 @@ const dualNames = [
   ["Layer", "withSpan"],
 ] as const;
 
-/** Require readable, repository-owned names for traced Effect operations. */
 export const requireEffectNamespaceRule = defineRule({
   meta: {
     type: "problem",

@@ -35,7 +35,8 @@ pnpm exec oxlint --config oxlint.config.ts src
 ```
 
 This enables the general rules for type assertions, type widening, dictionaries,
-parameters, reflection, module mocking, conditional spreads, and public JSDoc.
+parameters, reflection, module mocking, conditional spreads, and disallowing
+source comments.
 It does not enable Effect service, runtime, state-lifetime, or v4 migration rules.
 No compiler patch or Effect-specific tsconfig is needed.
 
@@ -74,6 +75,48 @@ The package publishes compiled ESM and requires Node.js `^24.22.1 || ^26.12.1`.
 
 ## Rules
 
+### nopeus/no-comments
+
+Rejects every JavaScript and TypeScript comment in source and test files,
+including line comments (`//`), block comments (`/* ... */`), JSDoc
+(`/** ... */`), JSX comments (`{/* ... */}`), HTML-style script comments
+(`<!--` / `-->`), and inline directives (`// @ts-expect-error`,
+`/// <reference ... />`, `/* @__PURE__ */`, `// oxfmt-ignore`,
+`// oxlint-disable-next-line ...`, etc.). Enabled in `/base` and inherited by
+`/effect`. Replaces `nopeus/require-public-jsdoc`, which is removed.
+
+Hashbangs (`#!/usr/bin/env ...`) remain allowed, and comment-like text inside
+string literals, template literals, regular expressions, and JSX text nodes is
+unaffected.
+
+Bad:
+
+```ts
+/** Public summary. */
+export const load = () => 1;
+```
+
+Good:
+
+```ts
+export const load = () => 1;
+```
+
+Oxlint's engine suppresses diagnostics on spans disabled by `/* oxlint-disable */`,
+`/* oxlint-disable nopeus/no-comments */`, `// oxlint-disable-line`, and their
+`eslint-disable` equivalents before reporting, so those self-suppressing
+directives cannot be reported by the JS plugin rule itself. By contrast,
+`// oxlint-disable-next-line` and `// eslint-disable-next-line` still report
+their own directive line because they only suppress the following line. No
+autofix is offered because removing a comment requires deciding whether its
+intent belongs in clearer code, types, or documentation.
+
+To block `eslint-disable*` directives in Oxlint itself, set
+`options: { respectEslintDisableDirectives: false }` in your root
+`oxlint.config.ts` (Oxlint supports this option only in root configs, not
+extended configs). Oxlint 1.92 has no equivalent setting for `oxlint-disable*`
+directives.
+
 ### nopeus/no-export-assignment
 
 Rejects TypeScript's CommonJS `export = value` syntax; use named ESM exports or
@@ -81,6 +124,32 @@ Rejects TypeScript's CommonJS `export = value` syntax; use named ESM exports or
 config supplies `typescript/no-require-imports` and `import/no-commonjs` for
 CommonJS imports and JavaScript exports. The policy requires ESM source, not
 ESM-only dependencies.
+
+### nopeus/no-relative-parent-import-types
+
+Rejects relative parent-directory paths (`..`, `../...`, `./../...`, or normalized
+parent traversals) in TypeScript inline `import(...)` and `typeof import(...)`
+type expressions (`TSImportType`). Enabled in `/base` and inherited by `/effect`.
+
+Bad:
+
+```ts
+type SharedModule = typeof import("../shared.ts");
+type Shared = import("../../src/shared.ts").Shared;
+```
+
+Good:
+
+```ts
+type SharedModule = typeof import("#src/shared.ts");
+type Local = import("./local.ts").Local;
+```
+
+Oxlint's built-in `import/no-relative-parent-imports` checks static imports,
+re-exports, and dynamic `import(...)` expressions, so this rule inspects
+`TSImportType` nodes only and produces no duplicate diagnostics when combined
+with `@adamaho/nopeus-oxlint-config`. Same-directory `./` paths, package-local
+Node `#` aliases, and package specifiers remain allowed.
 
 ### nopeus/require-test-location
 
@@ -167,6 +236,34 @@ All three structure rules are errors in both `/base` and `/effect`. Include
 both `src` and `test` in the consuming project's lint command. Narrowly exclude
 deliberately invalid fixture projects, not ordinary test code. The built-in
 config package supplies filename casing separately.
+
+### nopeus/no-effect-v3-import-types
+
+Rejects v3 split Effect package specifiers (`@effect/platform`, `@effect/sql`,
+`@effect/rpc`, `@effect/cluster`, and their subpaths) in TypeScript inline
+`import(...)` and `typeof import(...)` type expressions (`TSImportType`).
+Enabled in `/effect` only (not `/base`).
+
+Bad:
+
+```ts
+type Platform = typeof import("@effect/platform");
+type SqlClient = import("@effect/sql/SqlClient").SqlClient;
+```
+
+Good:
+
+```ts
+type Http = typeof import("effect/http");
+type PgDriver = typeof import("@effect/sql-pg");
+```
+
+This rule reuses the same restricted package definitions as the `/effect`
+preset's `eslint/no-restricted-imports` rule and inspects `TSImportType` nodes
+only, closing the inline type-import gap without duplicating diagnostics on
+static imports, re-exports, or dynamic `import(...)` expressions. Consolidated
+`effect/*` modules and separate v4 packages such as `@effect/platform-node` and
+`@effect/sql-pg` remain allowed.
 
 ### nopeus/no-module-level-mutable-state
 
@@ -482,10 +579,12 @@ Use a concrete owner type for dictionary values.
 ### nopeus/no-effect-runners-in-library
 
 Rejects Effect runtime runners outside the files listed in
-`runtimeEntryPoints`. Library modules should return Effects so callers retain
-control of runtime configuration, interruption, and observability. Entrypoints
-are exact repository-relative paths; `src/main.ts` does not allow a nested
-`packages/example/src/main.ts`.
+`runtimeEntryPoints`, including direct calls and runner stages passed to
+`.pipe(...)` or `pipe(...)`. Library modules should return Effects so callers
+retain control of runtime configuration, interruption, and observability.
+Entrypoints are exact repository-relative paths resolved from the repository
+root even when Oxlint runs from a nested directory; `src/main.ts` does not
+allow a nested `packages/example/src/main.ts`.
 
 Bad outside an entrypoint:
 
@@ -562,9 +661,10 @@ const response = Effect.tryPromise({
 
 ### nopeus/no-inline-live-layer
 
-Rejects live Layer constructors inside Effect.provide, including effectful and
-context constructors nested in Layer composition. Build stable live Layers at
-module scope and provide them at a composition boundary.
+Rejects live Layer constructors inside Effect.provide, including curried
+constructors, layer arrays, and effectful or context constructors nested in
+Layer composition. Build stable live Layers at module scope and provide them at
+a composition boundary.
 
 Bad:
 
@@ -587,8 +687,9 @@ statement with a blank line. Decoder helpers can stay with their schema.
 Adjacent top-level Layer or service constructions also need a blank line.
 Within a block that returns `Service.of(...)`, multiline declarations need a
 blank line between them and before the return. Compact one-line values can stay
-together. The rule is enabled in `/base` and `/effect`, and `oxlint --fix`
-inserts missing blank lines when only whitespace separates the statements.
+together. The rule is enabled in `/effect` only (not `/base`), and
+`oxlint --fix` inserts missing blank lines when only whitespace separates the
+statements.
 
 Bad:
 

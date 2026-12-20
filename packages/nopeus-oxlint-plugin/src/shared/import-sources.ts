@@ -10,7 +10,6 @@ function isUnshadowedRequire(sourceCode: SourceCode, node: ESTree.IdentifierRefe
   }
 }
 
-/** Visit literal module references, including re-exports and type-only imports. */
 export function importSources(
   sourceCode: () => SourceCode,
   check: (node: ESTree.Node, specifier: string) => void,

@@ -50,7 +50,6 @@ function exportName(node: ESTree.ModuleExportName): string {
   return node.type === "Identifier" ? node.name : node.value;
 }
 
-/** Name public service constructors consistently without requiring paired exports. */
 export const requireServiceConstructorNamesRule = defineRule({
   meta: {
     type: "suggestion",

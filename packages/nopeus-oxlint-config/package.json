@@ -36,8 +36,9 @@
   "scripts": {
     "build": "tsdown",
     "clean": "rimraf node_modules dist build .turbo coverage",
-    "lint": "oxlint --config ./src/base.ts src",
+    "lint": "oxlint --config ./src/base.ts src test",
     "prepack": "pnpm build",
+    "test:unit": "node --test \"test/**/*.test.ts\"",
     "tsc": "tsc --noEmit"
   },
   "devDependencies": {

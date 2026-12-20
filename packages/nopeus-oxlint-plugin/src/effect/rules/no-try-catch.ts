@@ -1,6 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
 
-/** Keep exception handling in Effect's typed error constructors and combinators. */
 export const noTryCatchRule = defineRule({
   meta: {
     type: "problem",

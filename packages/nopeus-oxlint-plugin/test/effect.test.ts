@@ -13,18 +13,21 @@ const canonicalRules = [
   "nopeus/no-module-level-mutable-state",
   "nopeus/require-fetch-abort-signal",
   "nopeus/no-effect-runners-in-library",
+  "nopeus/no-effect-v3-import-types",
   "nopeus/no-fallible-effect-promise",
   "nopeus/no-try-catch",
   "nopeus/no-inline-live-layer",
   "nopeus/require-effect-construction-spacing",
   "nopeus/no-unscoped-fork",
   "nopeus/no-untyped-effect-errors",
+  "nopeus/no-comments",
   "nopeus/no-conditional-empty-object-spread",
   "nopeus/no-known-value-widening",
   "nopeus/no-module-mocking",
   "nopeus/no-object-parameters",
   "nopeus/no-reflect-apply",
   "nopeus/no-reflect-get",
+  "nopeus/no-relative-parent-import-types",
   "nopeus/no-runtime-typeof",
   "nopeus/no-type-assertions",
   "nopeus/no-unknown-returns",
@@ -33,7 +36,6 @@ const canonicalRules = [
   "nopeus/prefer-effect-platform-services",
   "nopeus/prefer-effect-void",
   "nopeus/require-effect-fn-name",
-  "nopeus/require-public-jsdoc",
   "nopeus/require-effect-namespace",
   "nopeus/require-service-key-prefix",
   "nopeus/require-service-constructor-names",
@@ -66,8 +68,13 @@ test("configures the namespace rule from the package name", () => {
   ]);
 });
 
-test("keeps the try/catch restriction out of the general TypeScript preset", () => {
+test("keeps Effect-only rules out of the general TypeScript preset", () => {
+  expect(base.rules).toHaveProperty("nopeus/no-comments", "error");
+  expect(base.rules).toHaveProperty("nopeus/no-relative-parent-import-types", "error");
+  expect(base.rules).not.toHaveProperty("nopeus/require-public-jsdoc");
   expect(base.rules).not.toHaveProperty("nopeus/no-try-catch");
+  expect(base.rules).not.toHaveProperty("nopeus/no-effect-v3-import-types");
+  expect(base.rules).not.toHaveProperty("nopeus/require-effect-construction-spacing");
 });
 
 test("configures the runtime boundary from explicit entrypoints", () => {
@@ -107,4 +114,5 @@ test("the Effect preset enables every canonical plugin rule", () => {
     expect(config.rules).toHaveProperty("nopeus/" + name);
   }
   expect(plugin.rules).not.toHaveProperty("require-service-make-layer");
+  expect(plugin.rules).not.toHaveProperty("require-public-jsdoc");
 });

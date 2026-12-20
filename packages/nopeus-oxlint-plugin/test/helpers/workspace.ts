@@ -2,7 +2,6 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-/** Build a real two-package workspace so aliases, exports, and symlinks are exercised. */
 export function testWorkspace() {
   const root = mkdtempSync(join(tmpdir(), "nopeus-structure-"));
   const write = (path: string, content: string) => {

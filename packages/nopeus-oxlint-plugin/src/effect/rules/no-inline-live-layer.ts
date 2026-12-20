@@ -1,6 +1,6 @@
 import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
 
-import { isModuleCall, moduleBindings } from "./effect-call.ts";
+import { isModuleCall, moduleBindings, pipeStages, unwrapExpression } from "./effect-call.ts";
 
 const liveConstructors = [
   "effect",
@@ -11,18 +11,12 @@ const liveConstructors = [
   "unwrap",
 ] as const;
 
-function unwrapExpression(expression: ESTree.Expression): ESTree.Expression {
-  let current = expression;
-  while (
-    current.type === "ParenthesizedExpression" ||
-    current.type === "TSAsExpression" ||
-    current.type === "TSSatisfiesExpression" ||
-    current.type === "TSTypeAssertion" ||
-    current.type === "TSNonNullExpression"
-  ) {
-    current = current.expression;
-  }
-  return current;
+function isLiveConstructor(
+  sourceCode: SourceCode,
+  expression: ESTree.Expression,
+  layer: ReturnType<typeof moduleBindings>,
+): boolean {
+  return liveConstructors.some((name) => isModuleCall(sourceCode, expression, layer, name));
 }
 
 function isInlineLayer(
@@ -30,24 +24,40 @@ function isInlineLayer(
   argument: ESTree.CallExpression["arguments"][number] | undefined,
   layer: ReturnType<typeof moduleBindings>,
 ): boolean {
-  if (argument === undefined || argument.type === "SpreadElement") return false;
+  if (argument === undefined) return false;
+  if (argument.type === "SpreadElement") {
+    return isInlineLayer(sourceCode, argument.argument, layer);
+  }
   const current = unwrapExpression(argument);
+  if (current.type === "ArrayExpression") {
+    return current.elements.some(
+      (element) => element !== null && isInlineLayer(sourceCode, element, layer),
+    );
+  }
   if (current.type !== "CallExpression") return false;
-  if (liveConstructors.some((name) => isModuleCall(sourceCode, current.callee, layer, name))) {
+  const callee = current.callee.type === "Super" ? null : unwrapExpression(current.callee);
+  if (callee === null) return false;
+  if (isLiveConstructor(sourceCode, callee, layer)) {
+    return true;
+  }
+  if (
+    pipeStages(sourceCode, current).some(
+      (stage) =>
+        stage.type !== "SpreadElement" &&
+        isLiveConstructor(sourceCode, unwrapExpression(stage), layer),
+    )
+  ) {
     return true;
   }
   if (current.arguments.some((child) => isInlineLayer(sourceCode, child, layer))) {
     return true;
   }
-  const callee = current.callee;
-  return (
-    callee.type === "MemberExpression" &&
-    callee.object.type !== "Super" &&
-    isInlineLayer(sourceCode, callee.object, layer)
-  );
+  if (callee.type === "MemberExpression") {
+    return callee.object.type !== "Super" && isInlineLayer(sourceCode, callee.object, layer);
+  }
+  return isInlineLayer(sourceCode, callee, layer);
 }
 
-/** Keep live Layer construction at stable module composition boundaries. */
 export const noInlineLiveLayerRule = defineRule({
   meta: {
     type: "problem",
@@ -62,7 +72,8 @@ export const noInlineLiveLayerRule = defineRule({
     const layer = moduleBindings("effect/Layer", "Layer");
     return {
       CallExpression(node) {
-        if (!isModuleCall(context.sourceCode, node.callee, effect, "provide")) return;
+        const callee = node.callee.type === "Super" ? null : unwrapExpression(node.callee);
+        if (callee === null || !isModuleCall(context.sourceCode, callee, effect, "provide")) return;
         if (node.arguments.some((argument) => isInlineLayer(context.sourceCode, argument, layer))) {
           context.report({ node, messageId: "extractLayer" });
         }

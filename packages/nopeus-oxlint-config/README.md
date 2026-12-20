@@ -15,12 +15,24 @@ internally use CommonJS remain allowed.
 The built-in `import/newline-after-import` rule requires a blank line after the
 last import before other code.
 
+Focused Vitest tests are rejected in test and spec files across JavaScript and
+TypeScript extensions (`.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts`,
+`.mts`) through the built-in `vitest/no-focused-tests` rule. Ordinary tests and
+non-test source files are unaffected.
+
 Package/test ownership is enforced separately by the custom plugin's `/base`
 and `/effect` presets.
 
 Use package-local Node import aliases for imports that would climb to a parent
 directory. `import/no-relative-parent-imports` rejects `../` and `../../` imports
 in source and tests. Same-directory `./` imports remain allowed.
+
+Because this package enables only built-in Oxlint rules, standalone use inherits
+Oxlint's `import/no-relative-parent-imports` limitation: TypeScript inline
+`import(...)` and `typeof import(...)` type expressions (`TSImportType`) are not
+checked. Pair this config with `@adamaho/nopeus-oxlint-plugin/base` or `/effect`
+(which enables `nopeus/no-relative-parent-import-types`) to reject parent-directory
+inline type imports as well.
 
 Define aliases in each package's `package.json`, preserving file extensions:
 

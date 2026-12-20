@@ -3,13 +3,17 @@ import { defineConfig } from "oxlint";
 
 export default defineConfig({
   extends: [builtins],
+  options: {
+    respectEslintDisableDirectives: false,
+  },
   jsPlugins: [{ name: "nopeus", specifier: "./src/index.ts" }],
   rules: {
+    "nopeus/no-comments": "error",
     "nopeus/no-export-assignment": "error",
+    "nopeus/no-relative-parent-import-types": "error",
     "nopeus/no-cross-package-internals": "error",
     "nopeus/no-test-imports": "error",
     "nopeus/require-test-location": "error",
-    "nopeus/require-effect-construction-spacing": "error",
   },
   ignorePatterns: ["test/fixtures/**"],
 });

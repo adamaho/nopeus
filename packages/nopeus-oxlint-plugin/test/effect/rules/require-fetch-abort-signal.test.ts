@@ -9,6 +9,11 @@ const error = { messageId: "missingSignal" };
 tester.run("nopeus/require-fetch-abort-signal", requireFetchAbortSignalRule, {
   valid: [
     `${prelude} Effect.tryPromise({ try: signal => fetch(url, { signal }), catch: toError });`,
+    `${prelude} Effect.tryPromise({ try: signal => fetch(url, { method: "POST", signal } satisfies RequestInit), catch: toError });`,
+    `${prelude} Effect.tryPromise(signal => fetch(url, ({ ...options, signal }) satisfies RequestInit));`,
+    `${prelude} Effect.tryPromise(signal => fetch(url, { signal: signal satisfies AbortSignal }));`,
+    `${prelude} Effect.tryPromise(signal => fetch(url, ({ signal })));`,
+    `${prelude} Effect.tryPromise(signal => fetch(url, { signal } as const));`,
     `${prelude} Effect.tryPromise({ try: cancel => fetch(url, { signal: cancel }), catch: toError });`,
     `${prelude} Effect.tryPromise(signal => fetch(url, { ...options, signal }));`,
     `${prelude} Effect.tryPromise({ async try(signal) { return await fetch(url, { signal }); }, catch: toError });`,
@@ -59,5 +64,21 @@ tester.run("nopeus/require-fetch-abort-signal", requireFetchAbortSignalRule, {
       errors: [error],
     },
     { code: `${prelude} Effect.tryPromise(() => globalThis.fetch(url));`, errors: [error] },
+    {
+      code: `${prelude} Effect.tryPromise({ try: signal => fetch(url, { method: "POST" } satisfies RequestInit), catch: toError });`,
+      errors: [error],
+    },
+    {
+      code: `${prelude} Effect.tryPromise(signal => fetch(url, { signal, ...options } satisfies RequestInit));`,
+      errors: [error],
+    },
+    {
+      code: `${prelude} Effect.tryPromise(signal => fetch(url, { signal: other } satisfies RequestInit));`,
+      errors: [error],
+    },
+    {
+      code: `${prelude} Effect.tryPromise(signal => fetch(url, options satisfies RequestInit));`,
+      errors: [error],
+    },
   ],
 });

@@ -16,7 +16,6 @@ function isUndefined(
   );
 }
 
-/** Use the canonical Effect value for successful void results. */
 export const preferEffectVoidRule = defineRule({
   meta: {
     type: "suggestion",

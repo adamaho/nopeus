@@ -127,18 +127,17 @@ A changeset is not required for documentation, infrastructure,
 application-only, or private-package changes. Run `pnpm changeset:status` to
 inspect pending releases.
 
-## Documentation Comments
+## Source Comments
 
-Use JSDoc when it helps consumers understand an exported API. Use comments for
-non-obvious behavior, invariants, side effects, failure semantics, lifecycle
-requirements, intent, and tradeoffs.
+Do not write comments in JavaScript or TypeScript source, test, or config
+files. The shared `@adamaho/nopeus-oxlint-plugin` policy enforces
+`nopeus/no-comments`, rejecting line comments, block comments, JSDoc, JSX
+comments, and inline directives while preserving hashbangs (`#!`) and
+comment-like text inside strings, templates, regexes, and JSX text.
 
-Private helpers with clear names and TypeScript types do not require JSDoc. Do
-not add `@param` or `@returns` tags when they merely repeat names and types
-already expressed by TypeScript. Tests, fixtures, and straightforward
-transformations generally do not need JSDoc.
-
-Comments should explain why, not restate what the code does.
+Express intent through clear names, explicit types, structured modules, tests,
+and package READMEs instead of inline comments. Do not use self-suppressing
+`oxlint-disable` or `eslint-disable` comments to bypass the rule.
 
 ## Commit Messages
 

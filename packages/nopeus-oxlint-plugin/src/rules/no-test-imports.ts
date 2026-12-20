@@ -4,7 +4,6 @@ import { importResolution } from "#src/shared/import-resolution.ts";
 import { importSources } from "#src/shared/import-sources.ts";
 import { isTestPath, packageOwner, packagePath, physicalPath } from "#src/shared/package-layout.ts";
 
-/** Keep test dependencies out of a package's production source tree. */
 export const noTestImportsRule = defineRule({
   meta: {
     type: "problem",

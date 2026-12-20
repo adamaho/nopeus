@@ -56,18 +56,17 @@ test("published base presets install and lint without Effect packages", () => {
       export default { extends: [base, syntax] };
     `,
     );
-    // Effect-specific import and state policies must not leak into the base preset.
     writeFileSync(join(directory, "local.ts"), "export const value = 1;\n");
     writeFileSync(
       join(directory, "valid.ts"),
-      'import "@effect/platform"; import "#local"; import "./local.ts";\n/** @internal */\nexport const cache = new Map();\n',
+      'import { Schema } from "@effect/platform";\nimport "#local";\nimport "./local.ts";\n\nexport type Platform = typeof import("@effect/platform");\nexport const cache = new Map();\nexport const First = Schema.Struct({ id: Schema.String });\nexport const Second = Schema.Struct({ id: Schema.Number });\n',
     );
     run(directory, "pnpm", ["exec", "oxlint", "--config", "oxlint.config.ts", "valid.ts"]);
 
     writeFileSync(
       join(directory, "invalid.ts"),
-      "debugger;\nconst value = 1 as number;\n" +
-        'require("node:fs"); module.exports = {}; export = value;\nimport "../local.ts";\n',
+      "// comment\ndebugger;\nconst value = 1 as number;\n" +
+        'require("node:fs"); module.exports = {}; export = value;\nimport "../local.ts";\ntype Parent = typeof import("../local.ts");\n',
     );
     const rejected = spawnSync(
       "pnpm",
@@ -84,10 +83,16 @@ test("published base presets install and lint without Effect packages", () => {
       (diagnostic: { code: string }) => diagnostic.code,
     );
     expect(codes).toContain("eslint(no-debugger)");
+    expect(codes).toContain("nopeus(no-comments)");
     expect(codes).toContain("nopeus(no-type-assertions)");
     expect(codes).toContain("typescript(no-require-imports)");
     expect(codes).toContain("import(no-commonjs)");
-    expect(codes).toContain("import(no-relative-parent-imports)");
+    expect(codes.filter((code: string) => code === "import(no-relative-parent-imports)")).toEqual([
+      "import(no-relative-parent-imports)",
+    ]);
+    expect(
+      codes.filter((code: string) => code === "nopeus(no-relative-parent-import-types)"),
+    ).toEqual(["nopeus(no-relative-parent-import-types)"]);
     expect(codes).toContain("nopeus(no-export-assignment)");
 
     writeFileSync(join(directory, "Misplaced.test.ts"), "export {};\n");
@@ -127,7 +132,11 @@ test("published base presets install and lint without Effect packages", () => {
       (diagnostic: { code: string }) => diagnostic.code,
     );
     expect(effectCodes).toContain("eslint(no-restricted-imports)");
+    expect(
+      effectCodes.filter((code: string) => code === "nopeus(no-effect-v3-import-types)"),
+    ).toEqual(["nopeus(no-effect-v3-import-types)"]);
     expect(effectCodes).toContain("nopeus(no-module-level-mutable-state)");
+    expect(effectCodes).toContain("nopeus(require-effect-construction-spacing)");
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

@@ -19,7 +19,6 @@ function staticString(
   return null;
 }
 
-/** Keep Effect service identifiers inside the repository's owned namespace. */
 export const requireServiceKeyPrefixRule = defineRule({
   meta: {
     type: "problem",

@@ -1,6 +1,11 @@
 import { defineRule, type ESTree, type SourceCode } from "@oxlint/plugins";
 
-import { isGlobalIdentifier, isModuleCall, moduleBindings } from "./effect-call.ts";
+import {
+  isGlobalIdentifier,
+  isModuleCall,
+  moduleBindings,
+  unwrapExpression,
+} from "./effect-call.ts";
 
 type Callback = ESTree.ArrowFunctionExpression | ESTree.Function;
 type ObjectProperty = Extract<ESTree.ObjectExpression["properties"][number], { type: "Property" }>;
@@ -57,11 +62,12 @@ function isCallbackSignal(
   value: ESTree.Expression,
   callback: Callback,
 ): boolean {
+  const unwrapped = unwrapExpression(value);
   const parameter = callback.params[0];
-  if (parameter?.type !== "Identifier" || value.type !== "Identifier") return false;
-  let scope = sourceCode.getScope(value);
+  if (parameter?.type !== "Identifier" || unwrapped.type !== "Identifier") return false;
+  let scope = sourceCode.getScope(unwrapped);
   while (true) {
-    const variable = scope.set.get(value.name);
+    const variable = scope.set.get(unwrapped.name);
     if (variable !== undefined) {
       return variable.defs.some(
         (definition) => definition.type === "Parameter" && definition.name === parameter,
@@ -77,10 +83,11 @@ function forwardsSignal(
   options: ESTree.CallExpression["arguments"][number] | undefined,
   callback: Callback,
 ): boolean {
-  if (options?.type !== "ObjectExpression") return false;
-  // Later properties/spreads can overwrite a previously forwarded signal.
-  for (let index = options.properties.length - 1; index >= 0; index--) {
-    const property = options.properties[index];
+  if (options === undefined || options.type === "SpreadElement") return false;
+  const unwrapped = unwrapExpression(options);
+  if (unwrapped.type !== "ObjectExpression") return false;
+  for (let index = unwrapped.properties.length - 1; index >= 0; index--) {
+    const property = unwrapped.properties[index];
     if (property === undefined || property.type === "SpreadElement") return false;
     const name = propertyName(property);
     if (name === null) return false;
@@ -89,7 +96,6 @@ function forwardsSignal(
   return false;
 }
 
-/** Forward Effect interruption to global fetch at a direct Promise adapter boundary. */
 export const requireFetchAbortSignalRule = defineRule({
   meta: {
     type: "problem",

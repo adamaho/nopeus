@@ -1,6 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
 
-/** Reject the TypeScript CommonJS export form not covered by import/no-commonjs. */
 export const noExportAssignmentRule = defineRule({
   meta: {
     type: "problem",

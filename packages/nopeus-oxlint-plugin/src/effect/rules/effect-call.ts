@@ -5,7 +5,6 @@ export interface ModuleBindings {
   readonly moduleName: string;
 }
 
-/** Describe the barrel and direct module imports for one Effect module. */
 export function moduleBindings(moduleName: string, barrelName: string): ModuleBindings {
   return { barrelName, moduleName };
 }
@@ -29,7 +28,6 @@ function resolveVariable(
   return null;
 }
 
-/** Test whether an identifier resolves to one global binding. */
 export function isGlobalIdentifier(
   sourceCode: SourceCode,
   identifier: ESTree.IdentifierReference,
@@ -41,10 +39,10 @@ export function isGlobalIdentifier(
   return variable === null || variable.defs.length === 0;
 }
 
-function isNamedModuleImport(
+function isNamedImport(
   sourceCode: SourceCode,
   identifier: ESTree.IdentifierReference,
-  bindings: ModuleBindings,
+  source: string,
   name: string,
 ): boolean {
   const variable = resolveVariable(sourceCode, identifier);
@@ -53,11 +51,37 @@ function isNamedModuleImport(
       (definition) =>
         definition.type === "ImportBinding" &&
         definition.parent?.type === "ImportDeclaration" &&
-        definition.parent.source.value === bindings.moduleName &&
+        definition.parent.source.value === source &&
         definition.node.type === "ImportSpecifier" &&
         importedName(definition.node) === name,
     ) === true
   );
+}
+
+function isNamespaceImport(
+  sourceCode: SourceCode,
+  identifier: ESTree.IdentifierReference,
+  source: string,
+): boolean {
+  const variable = resolveVariable(sourceCode, identifier);
+  return (
+    variable?.defs.some(
+      (definition) =>
+        definition.type === "ImportBinding" &&
+        definition.parent?.type === "ImportDeclaration" &&
+        definition.parent.source.value === source &&
+        definition.node.type === "ImportNamespaceSpecifier",
+    ) === true
+  );
+}
+
+function isNamedModuleImport(
+  sourceCode: SourceCode,
+  identifier: ESTree.IdentifierReference,
+  bindings: ModuleBindings,
+  name: string,
+): boolean {
+  return isNamedImport(sourceCode, identifier, bindings.moduleName, name);
 }
 
 function isModuleNamespace(
@@ -83,31 +107,33 @@ function isModuleNamespace(
   );
 }
 
+function hasPropertyName(
+  member: ESTree.MemberExpression,
+  name: string,
+  allowStringLiteral: boolean,
+): boolean {
+  if (!member.computed && member.property.type === "Identifier") {
+    return member.property.name === name;
+  }
+  if (!allowStringLiteral || !member.computed) return false;
+  const property = unwrapExpression(member.property);
+  return property.type === "Literal" && property.value === name;
+}
+
 function isBarrelModule(
   sourceCode: SourceCode,
   expression: ESTree.MemberExpression,
   bindings: ModuleBindings,
+  allowStringLiteral = false,
 ): boolean {
-  if (
-    expression.object.type !== "Identifier" ||
-    expression.computed ||
-    expression.property.type !== "Identifier" ||
-    expression.property.name !== bindings.barrelName
-  )
-    return false;
-  const variable = resolveVariable(sourceCode, expression.object);
+  const object = allowStringLiteral ? unwrapExpression(expression.object) : expression.object;
   return (
-    variable?.defs.some(
-      (definition) =>
-        definition.type === "ImportBinding" &&
-        definition.parent?.type === "ImportDeclaration" &&
-        definition.parent.source.value === "effect" &&
-        definition.node.type === "ImportNamespaceSpecifier",
-    ) === true
+    object.type === "Identifier" &&
+    hasPropertyName(expression, bindings.barrelName, allowStringLiteral) &&
+    isNamespaceImport(sourceCode, object, "effect")
   );
 }
 
-/** Test whether a type name resolves to an imported Effect module type. */
 export function isModuleType(
   sourceCode: SourceCode,
   typeName: ESTree.TSTypeName,
@@ -125,24 +151,87 @@ export function isModuleType(
   );
 }
 
-/** Test whether a callee resolves to an imported Effect module function. */
+const functionBindings = moduleBindings("effect/Function", "Function");
+
+function isStandalonePipe(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
+  if (isModuleReference(sourceCode, callee, functionBindings, "pipe")) return true;
+  if (callee.type === "Identifier") {
+    return isNamedImport(sourceCode, callee, "effect", "pipe");
+  }
+  if (callee.type !== "MemberExpression" || !hasPropertyName(callee, "pipe", true)) return false;
+  const object = unwrapExpression(callee.object);
+  return object.type === "Identifier" && isNamespaceImport(sourceCode, object, "effect");
+}
+
+export function unwrapExpression(expression: ESTree.Expression): ESTree.Expression {
+  let current = expression;
+  while (
+    current.type === "ParenthesizedExpression" ||
+    current.type === "TSAsExpression" ||
+    current.type === "TSSatisfiesExpression" ||
+    current.type === "TSTypeAssertion" ||
+    current.type === "TSNonNullExpression" ||
+    current.type === "TSInstantiationExpression"
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+export function pipeStages(
+  sourceCode: SourceCode,
+  call: ESTree.CallExpression,
+): readonly ESTree.CallExpression["arguments"][number][] {
+  if (call.callee.type === "Super") return [];
+  const callee = unwrapExpression(call.callee);
+  if (isStandalonePipe(sourceCode, callee)) {
+    return call.arguments.slice(1);
+  }
+  if (
+    callee.type === "MemberExpression" &&
+    callee.object.type !== "Super" &&
+    hasPropertyName(callee, "pipe", true)
+  ) {
+    return call.arguments;
+  }
+  return [];
+}
+
+function matchesModuleMember(
+  sourceCode: SourceCode,
+  callee: ESTree.CallExpression["callee"],
+  bindings: ModuleBindings,
+  name: string,
+  allowStringLiteral: boolean,
+): boolean {
+  if (callee.type === "Identifier") {
+    return isNamedModuleImport(sourceCode, callee, bindings, name);
+  }
+  if (callee.type !== "MemberExpression" || !hasPropertyName(callee, name, allowStringLiteral)) {
+    return false;
+  }
+  const object = allowStringLiteral ? unwrapExpression(callee.object) : callee.object;
+  return (
+    (object.type === "Identifier" && isModuleNamespace(sourceCode, object, bindings)) ||
+    (object.type === "MemberExpression" &&
+      isBarrelModule(sourceCode, object, bindings, allowStringLiteral))
+  );
+}
+
 export function isModuleCall(
   sourceCode: SourceCode,
   callee: ESTree.CallExpression["callee"],
   bindings: ModuleBindings,
   name: string,
 ): boolean {
-  if (callee.type === "Identifier") {
-    return isNamedModuleImport(sourceCode, callee, bindings, name);
-  }
-  return (
-    callee.type === "MemberExpression" &&
-    !callee.computed &&
-    ((callee.object.type === "Identifier" &&
-      isModuleNamespace(sourceCode, callee.object, bindings)) ||
-      (callee.object.type === "MemberExpression" &&
-        isBarrelModule(sourceCode, callee.object, bindings))) &&
-    callee.property.type === "Identifier" &&
-    callee.property.name === name
-  );
+  return matchesModuleMember(sourceCode, callee, bindings, name, false);
+}
+
+export function isModuleReference(
+  sourceCode: SourceCode,
+  expression: ESTree.Expression,
+  bindings: ModuleBindings,
+  name: string,
+): boolean {
+  return matchesModuleMember(sourceCode, expression, bindings, name, true);
 }

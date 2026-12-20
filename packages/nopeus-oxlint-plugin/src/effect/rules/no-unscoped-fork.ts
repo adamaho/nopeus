@@ -2,7 +2,6 @@ import { defineRule } from "@oxlint/plugins";
 
 import { isModuleCall, moduleBindings } from "./effect-call.ts";
 
-/** Keep background fibers attached to an explicit lifetime. */
 export const noUnscopedForkRule = defineRule({
   meta: {
     type: "problem",
