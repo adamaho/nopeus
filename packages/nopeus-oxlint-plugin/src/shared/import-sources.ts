@@ -13,7 +13,17 @@ function isUnshadowedRequire(sourceCode: SourceCode, node: ESTree.IdentifierRefe
 export function importSources(
   sourceCode: () => SourceCode,
   check: (node: ESTree.Node, specifier: string) => void,
+  { templates = false } = {},
 ) {
+  function checkLiteral(node: ESTree.Node) {
+    if (node.type === "Literal" && typeof node.value === "string") {
+      check(node, node.value);
+    } else if (templates && node.type === "TemplateLiteral" && node.expressions.length === 0) {
+      const value = node.quasis[0]?.value.cooked;
+      if (typeof value === "string") check(node, value);
+    }
+  }
+
   return {
     TSImportType(node: ESTree.TSImportType) {
       check(node.source, node.source.value);
@@ -31,20 +41,17 @@ export function importSources(
       check(node.source, node.source.value);
     },
     ImportExpression(node: ESTree.ImportExpression) {
-      if (node.source.type === "Literal" && typeof node.source.value === "string") {
-        check(node.source, node.source.value);
-      }
+      checkLiteral(node.source);
     },
     CallExpression(node: ESTree.CallExpression) {
       const first = node.arguments[0];
       if (
         node.callee.type === "Identifier" &&
         node.callee.name === "require" &&
-        isUnshadowedRequire(sourceCode(), node.callee) &&
-        first?.type === "Literal" &&
-        typeof first.value === "string"
+        first &&
+        isUnshadowedRequire(sourceCode(), node.callee)
       ) {
-        check(first, first.value);
+        checkLiteral(first);
       }
     },
   };

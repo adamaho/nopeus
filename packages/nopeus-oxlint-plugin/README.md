@@ -59,12 +59,7 @@ import { defineConfig } from "oxlint";
 import packageJson from "./package.json" with { type: "json" };
 
 export default defineConfig({
-  extends: [
-    effect({
-      packageName: packageJson.name,
-      runtimeEntryPoints: ["src/main.ts"],
-    }),
-  ],
+  extends: [effect({ packageName: packageJson.name })],
 });
 ```
 
@@ -578,13 +573,15 @@ Use a concrete owner type for dictionary values.
 
 ### nopeus/no-effect-runners-in-library
 
-Rejects Effect runtime runners outside the files listed in
-`runtimeEntryPoints`, including direct calls and runner stages passed to
-`.pipe(...)` or `pipe(...)`. Library modules should return Effects so callers
-retain control of runtime configuration, interruption, and observability.
-Entrypoints are exact repository-relative paths resolved from the repository
-root even when Oxlint runs from a nested directory; `src/main.ts` does not
-allow a nested `packages/example/src/main.ts`.
+Only `*.entry.ts` files may execute Effects with `Effect.run*` or
+`NodeRuntime.runMain`, whether called directly or passed to `.pipe(...)` or
+`pipe(...)`. Library modules should return Effects so callers retain control
+of runtime configuration, interruption, and observability.
+
+To migrate, remove `runtimeEntryPoints` from the preset or `allowFiles` from
+the rule. Rename startup files such as `src/main.ts` to `src/server.entry.ts`
+and update the scripts that launch them. `broker.worker.entry.ts` is also
+valid; `server.entry.test.ts` is not an entry file.
 
 Bad outside an entrypoint:
 
@@ -592,13 +589,33 @@ Bad outside an entrypoint:
 export const loadUsers = () => Effect.runPromise(Users.all);
 ```
 
-Good:
+Good in `src/users.ts`:
 
 ```ts
 export const loadUsers = Users.all;
+```
 
-// src/main.ts, configured as a runtime entrypoint
-Effect.runPromise(loadUsers);
+Good in `src/server.entry.ts`:
+
+```ts
+import { NodeRuntime } from "@effect/platform-node";
+
+import { loadUsers } from "./users.ts";
+
+loadUsers.pipe(NodeRuntime.runMain);
+```
+
+### nopeus/no-entry-imports
+
+The Effect preset rejects imports and re-exports of `*.entry.ts` files,
+including type-only imports, literal dynamic imports, and imports through
+resolved aliases. This applies to tests and other entry files too. Extract
+shared code and types into ordinary modules that the entry file imports.
+
+Passing a worker script URL to a launcher is allowed. For example:
+
+```ts
+const workerUrl = new URL("./broker.worker.entry.ts", import.meta.url);
 ```
 
 ### nopeus/no-try-catch
@@ -755,7 +772,35 @@ class UserNotFound extends Schema.TaggedError<UserNotFound>()("UserNotFound", {
 yield * new UserNotFound({ id });
 ```
 
+### nopeus/no-node-imports
+
+The Effect preset restricts Node built-in imports to `*.platform.ts` files.
+This includes bare names (`http`), `node:` specifiers, type-only imports,
+re-exports, and literal `import()` and `require()` calls. Tests and `*.entry.ts`
+files follow the same rule. The general `/base` preset does not enable it.
+
+Prefer an Effect service. For example, use `NodeHttpServer.layerTest` from
+`@effect/platform-node` for a loopback server and test client. When a native
+factory is required, expose the configured layer from `server.platform.ts`:
+
+```ts
+import { createServer } from "node:http";
+
+import { NodeHttpServer } from "@effect/platform-node";
+
+import { serverConfig } from "./config.ts";
+
+export const layer = NodeHttpServer.layerConfig(createServer, serverConfig);
+```
+
+Import the layer in `server.entry.ts` to launch the application. The rule
+checks direct imports, not the implementation or exports of a platform module.
+
 ### nopeus/prefer-effect-platform-services
+
+This narrower rule remains available separately. The Effect preset uses
+`nopeus/no-node-imports` instead so native adapters can use built-ins without
+duplicate diagnostics.
 
 Rejects direct Node platform APIs only when Effect v4 provides a semantic replacement. Diagnostics
 name both the Effect API and the Node provider (or the runtime-provided service) needed to use it.

@@ -4,7 +4,7 @@ import { ResolverFactory } from "oxc-resolver";
 
 import { physicalPath } from "./package-layout.ts";
 
-export function importResolution() {
+export function importResolution(conditionNames = ["types", "import", "node", "default"]) {
   const options = {
     extensions: [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".json"],
     extensionAlias: {
@@ -12,7 +12,7 @@ export function importResolution() {
       ".mjs": [".mts", ".mjs"],
       ".cjs": [".cts", ".cjs"],
     },
-    conditionNames: ["types", "import", "node", "default"],
+    conditionNames,
     builtinModules: true,
   };
   const resolver = new ResolverFactory({ ...options, tsconfig: "auto" });
