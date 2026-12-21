@@ -1,5 +1,11 @@
 # @adamaho/nopeus-oxlint-plugin
 
+## 0.16.0
+
+### Minor Changes
+
+- 6339e3c: Allow `nopeus/workspace-boundaries` to target individual workspaces and override their import lists for tests.
+
 ## 0.15.0
 
 ### Minor Changes
