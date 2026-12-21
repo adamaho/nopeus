@@ -68,3 +68,31 @@ tester.run("nopeus/workspace-boundaries", workspaceBoundariesRule, {
     { filename: tool, code: 'import "@fixture/client";' },
   ].map((entry) => ({ ...entry, options, errors: [{ messageId: "boundary" }] })),
 });
+
+const overrides = [
+  {
+    ...options[0],
+    "packages/a": [],
+    "programs/http": ["packages/b"],
+    "programs/http/test": ["packages/b", "clients/sdk"],
+  },
+];
+const serverTest = workspace.write("programs/http/test/helpers/load.ts", "export {};");
+const serverSource = workspace.write("programs/http/src/test/load.ts", "export {};");
+workspace.write("clients/other/package.json", '{"name":"@fixture/other"}');
+
+tester.run("nopeus/workspace-boundaries overrides", workspaceBoundariesRule, {
+  valid: [
+    { filename: library, code: 'import "./local.ts";' },
+    { filename: server, code: 'import "@fixture/b/session";' },
+    { filename: serverTest, code: 'import "@fixture/client/api";' },
+    { filename: client, code: 'import "@fixture/other";' },
+  ].map((entry) => ({ ...entry, options: overrides })),
+  invalid: [
+    { filename: library, code: 'import "@fixture/b/session";' },
+    { filename: tests, code: 'import "@fixture/b";' },
+    { filename: server, code: 'import "@fixture/a";' },
+    { filename: serverSource, code: 'import "@fixture/client";' },
+    { filename: serverTest, code: 'export * from "@fixture/other";' },
+  ].map((entry) => ({ ...entry, options: overrides, errors: [{ messageId: "boundary" }] })),
+});

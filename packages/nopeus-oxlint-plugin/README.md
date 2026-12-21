@@ -232,7 +232,25 @@ export default defineConfig({
 For `<root>/<group>/<workspace>/package.json`, the example prevents a library
 in `packages/` from importing even a public export of a program. Programs can
 import clients and packages but not other programs. Imports within the same
-workspace are always allowed by this rule. Tests follow the same policy.
+workspace are always allowed by this rule.
+
+Use directory paths, independent of package names, to override a group policy:
+
+```ts
+{
+  packages: ["packages"],
+  clients: ["packages"],
+  programs: ["packages", "clients"],
+  "packages/core": [],
+  "programs/http": ["packages/core", "packages/api"],
+  "programs/http/test": ["packages/core", "packages/api", "clients/sdk"],
+}
+```
+
+The most specific list replaces the broader one. Files under a workspace's
+top-level `test/` directory use its test list if present, then fall back to
+the workspace and finally the group. Here only HTTP tests can import the SDK
+from the HTTP workspace. An empty list blocks all other participating workspaces.
 
 The rule uses the resolved package location, including symlinks and TypeScript
 aliases. For unresolved package imports it checks local manifest names, so
