@@ -19,6 +19,7 @@
           "lazyEffect": "error",
           "preferSucceedSomeOrNone": "error",
           "unnecessaryTypeofType": "error",
+          "experimentalApiUsage": "off",
           "unstableApiUsage": "off"
         }
       }
