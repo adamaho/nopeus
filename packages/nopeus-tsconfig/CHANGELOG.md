@@ -1,5 +1,11 @@
 # @adamaho/nopeus-tsconfig
 
+## 0.3.3
+
+### Patch Changes
+
+- fd1b956: Disable the Effect `experimentalApiUsage` diagnostic in the shared Effect preset so projects can intentionally use experimental APIs such as `effect/ui`.
+
 ## 0.3.2
 
 ### Patch Changes
