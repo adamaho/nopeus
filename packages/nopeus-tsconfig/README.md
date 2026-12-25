@@ -97,8 +97,9 @@ option and install the React types they need.
 | `unnecessaryTypeofType`   | Use named types instead of redundant schema type queries.       |
 
 These diagnostics are errors and cause a failing `tsc` exit code. The
-`unstableApiUsage` diagnostic is disabled so projects can intentionally use
-unstable Effect APIs. Other upstream diagnostics retain their defaults. A child
+`experimentalApiUsage` and `unstableApiUsage` diagnostics are disabled so
+projects can intentionally use experimental and unstable Effect APIs, such as
+`effect/ui`. Other upstream diagnostics retain their defaults. A child
 config's `compilerOptions.plugins` replaces the inherited array, so preserve
 the Effect entry if adding another compiler plugin.
 
